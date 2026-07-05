@@ -1,0 +1,30 @@
+{
+  "configurations": [
+    {
+      "browse": {
+        "databaseFilename": "${default}",
+        "limitSymbolsToIncludedHeaders": false
+      },
+      "includePath": [
+        "/home/paper/localization_ws/devel/include/**",
+        "/home/paper/planner_ws/devel/include/**",
+        "/home/paper/auto_vehicle/devel/include/**",
+        "/opt/ros/noetic/include/**",
+        "/home/paper/localization_ws/src/FAST_LIO/include/**",
+        "/home/paper/auto_vehicle/src/fdilink_ahrs/include/**",
+        "/home/paper/planner_ws/src/karcher_local_planner/include/**",
+        "/home/paper/planner_ws/src/lidar_obstacle_detector-main/include/**",
+        "/home/paper/localization_ws/src/localization_system/include/**",
+        "/home/paper/planner_ws/src/me5413_world/include/**",
+        "/home/paper/auto_vehicle/src/OrbbecSDK_ROS1/include/**",
+        "/usr/include/**"
+      ],
+      "name": "ROS",
+      "intelliSenseMode": "gcc-arm64",
+      "compilerPath": "/usr/bin/gcc",
+      "cStandard": "gnu11",
+      "cppStandard": "c++14"
+    }
+  ],
+  "version": 4
+}

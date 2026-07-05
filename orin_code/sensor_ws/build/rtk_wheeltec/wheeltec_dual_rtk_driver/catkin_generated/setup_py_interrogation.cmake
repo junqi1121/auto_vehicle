@@ -1,0 +1,7 @@
+set(wheeltec_dual_rtk_driver_SETUP_PY_SETUP_MODULE "distutils.core")
+set(wheeltec_dual_rtk_driver_SETUP_PY_VERSION "0.0.0")
+set(wheeltec_dual_rtk_driver_SETUP_PY_SCRIPTS "")
+set(wheeltec_dual_rtk_driver_SETUP_PY_PACKAGES "wheeltec_dual_rtk_driver")
+set(wheeltec_dual_rtk_driver_SETUP_PY_PACKAGE_DIRS "src/wheeltec_dual_rtk_driver")
+set(wheeltec_dual_rtk_driver_SETUP_PY_MODULES "")
+set(wheeltec_dual_rtk_driver_SETUP_PY_MODULE_DIRS "")

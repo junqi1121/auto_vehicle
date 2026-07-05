@@ -1,0 +1,6 @@
+ <launch>
+  <node pkg="rs_to_velodyne" name="rs_to_velodyne" type="rs_to_velodyne"  args="XYZIRT XYZIRT"   output="screen">
+  <!--remap from="helios_points" to="helios_points_throttled"/-->
+  </node>
+</launch>
+

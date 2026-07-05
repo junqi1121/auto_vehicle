@@ -1,0 +1,21 @@
+ackermann_kinematics:
+  wheelbase: 0.30       # L，前轴-后轴轴距 [m]
+  track: 0.22           # W，左右轮距 [m]
+  wheel_radius: 0.05    # 车轮半径 [m]
+  max_steer_deg: 30.0   # 最大前轮转角（几何转角）
+  max_speed: 3.0        # 线速度上限 [m/s]（可选限幅）
+  frame_id_odom: odom
+  frame_id_base: base_link
+  publish_tf: true
+  odom_cov:
+    # 对角线协方差，简单常数（可按需调小/调大/自适应）
+    x: 1e-3
+    y: 1e-3
+    yaw: 1e-3
+  topics:
+    cmd_vel: /cmd_vel
+    odom: /odom
+    ackermann_cmd: /ackermann_cmd
+    steering_angle: /steering_angle
+    wheel_speed_rl: /rear_left_wheel_speed  # rad/s
+    wheel_speed_rr: /rear_right_wheel_speed # rad/s

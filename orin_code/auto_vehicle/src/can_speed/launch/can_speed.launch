@@ -1,0 +1,14 @@
+<launch>
+  <!-- 运行前确保: sudo ip link set can0 type can bitrate 500000 && sudo ip link set can0 up -->
+  <node pkg="can_speed" type="can_speed_node.py" name="can_speed_node" output="screen">
+    <param name="channel"     value="can0"/>
+    <param name="target_id"   value="0x755"/>
+    <param name="byte_index"  value="1"/>          <!-- 如果协议在 data[0]，改成 0 -->
+    <param name="topic"       value="/vehicle/speed_kmh"/>
+    <param name="topic_mps"       value="/vehicle/speed_mps"/>
+    <param name="timeout"     value="0.5"/>
+    <param name="queue_size"  value="10"/>
+    <param name="spin_hz"     value="0"/>          <!-- 0=事件驱动；或设为10 -->
+  </node>
+</launch>
+

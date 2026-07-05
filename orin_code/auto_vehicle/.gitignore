@@ -1,0 +1,13 @@
+# ROS/catkin 常见忽略
+build/
+devel/
+logs/
+.catkin_tools/
+.ccls-cache/
+.vscode/
+*.swp
+*~
+# Python/OS 杂项
+__pycache__/
+*.pyc
+.DS_Store

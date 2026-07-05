@@ -1,0 +1,11 @@
+<launch>
+
+  <!-- Joystick Teleop -->
+  <node name="joystick" pkg="agv" type="joystick" output="screen">
+    <param name="joy_topic" value="/joy"/>
+    <param name="joy_type"  value="/logitech"/>
+    <param name="cmd_vel_out_topic" value="/cmd_ll_ctrl_joy"/>
+    <param name="autonomous_cmd_vel_in_topic" value="/autonomy/cmd_vel"/>
+    <param name="health_monitor_topic" value="/health/status"/>
+  </node>
+</launch>

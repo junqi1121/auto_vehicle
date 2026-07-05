@@ -1,0 +1,19 @@
+<launch>
+  <node pkg="ll_ctrl_mux"
+        type="ll_ctrl_mux_node"
+        name="ll_ctrl_mux"
+        output="screen">
+
+ 
+    <param name="mode_state_topic"    value="/mode_state" />
+    <param name="joy_topic"           value="/cmd_ll_ctrl_joy" />
+    <param name="ll_ctrl_auto_topic"  value="/cmd_ll_ctrl_auto" />
+    <param name="out_topic"           value="/cmd_ll_ctrl" />
+
+    <!-- 发布频率 -->
+    <param name="loop_rate_hz"        value="20.0" />
+
+    <!-- 手动模式（0）是否一直发布 0 速度 -->
+    <param name="publish_zero_in_manual" value="true" />
+  </node>
+</launch>

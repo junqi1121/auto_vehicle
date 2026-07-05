@@ -1,0 +1,2 @@
+LIO-SAM
+-DCATKIN_DEVEL_PREFIX=/home/paper/lio_sam/devel -DCMAKE_INSTALL_PREFIX=/home/paper/lio_sam/install -G Unix Makefiles

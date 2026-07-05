@@ -1,0 +1,8 @@
+prefix=/home/paper/planner_ws/install
+
+Name: karcher_local_planner
+Description: Description of karcher_local_planner
+Version: 0.0.0
+Cflags: -I${prefix}/include
+Libs: -L${prefix}/lib 
+Requires: message_runtime std_msgs

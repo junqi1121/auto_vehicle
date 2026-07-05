@@ -1,0 +1,2 @@
+hl_ctrl_mux:jackal_description:karcher_local_planner:lidar_obstacle_detector-main:ll_ctrl_mux:path_tracker:pcl_merger
+-DCATKIN_DEVEL_PREFIX=/home/paper/planner_ws/devel -DCMAKE_INSTALL_PREFIX=/home/paper/planner_ws/install -G Unix Makefiles

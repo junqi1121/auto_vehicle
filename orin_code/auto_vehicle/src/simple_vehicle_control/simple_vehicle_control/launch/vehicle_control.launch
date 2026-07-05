@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<launch>
+    <!-- Vehicle parameters -->
+    <param name="vehicle_mass" value="1736.35" />
+    <param name="wheel_radius" value="0.2413" />
+    <param name="wheel_base" value="2.8498" />
+    <param name="steer_ratio" value="14.8" />
+    <param name="max_lat_accel" value="3.0" />
+    <param name="max_steer_angle" value="0.4" />
+    <param name="accel_limit" value="1.0" />
+    <param name="decel_limit" value="-5.0" />
+
+    <!-- Vehicle control node -->
+    <node name="vehicle_control_node" pkg="simple_vehicle_control" type="vehicle_control_node.py" output="screen" />
+
+</launch>

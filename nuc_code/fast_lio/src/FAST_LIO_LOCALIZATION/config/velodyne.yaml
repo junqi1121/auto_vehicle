@@ -1,0 +1,74 @@
+common:
+    lid_topic:  "/velodyne_points_throttled"
+    imu_topic:  "/imu"
+    time_sync_en: false         # ONLY turn on when external time synchronization is really not possible
+    
+preprocess:
+    lidar_type: 2                # 1 for Livox serials LiDAR, 2 for Velodyne LiDAR, 3 for ouster LiDAR, 
+    scan_line: 32
+    blind: 2.5
+
+mapping:
+    acc_cov: 0.014
+    gyr_cov: 0.014
+    b_acc_cov: 0.010
+    b_gyr_cov: 0.010
+    fov_degree:    300 #180
+    det_range:     100.0
+#    extrinsic_T: [ 0, 0, 0.28]
+    # extrinsic_T: [ -0.00487, 0.01728, 0.0219]    
+    # extrinsic_R: [ 0, 0, 1, 
+    #                -1, 0, 0, 
+    #                0, -1, 0]
+
+    # extrinsic_T: [ -0.0343, 0.01728, 0.0646]    
+    # extrinsic_R: [1, 0, 0,
+    #                 0, -1, 0,
+    #                 0, 0, 1]
+                    
+    extrinsic_T: [ 1.84, 0.125, 1.342]    
+    extrinsic_R: [1, 0, 0,
+                    0, 1, 0,
+                    0, 0, 1]
+
+
+publish:     
+    scan_publish_en:  1       # 'false' will close all the point cloud output
+    dense_publish_en: 1       # false will low down the points number in a global-frame point clouds scan.
+    scan_bodyframe_pub_en: 1  # output the point cloud scans in IMU-body-frame
+
+
+# common:
+#     lid_topic:  "/velodyne_points"
+#     imu_topic:  "/imu/data"
+#     time_sync_en: false         # ONLY turn on when external time synchronization is really not possible
+    
+# preprocess:
+#     lidar_type: 2                # 1 for Livox serials LiDAR, 2 for Velodyne LiDAR, 3 for ouster LiDAR, 
+#     scan_line: 32
+#     blind: 1
+
+# mapping:
+#     acc_cov: 0.00075
+#     gyr_cov: 0.00075
+#     b_acc_cov: 0.0001
+#     b_gyr_cov: 0.0001
+#     fov_degree:    220 #180
+#     det_range:     100.0
+# #    extrinsic_T: [ 0, 0, 0.28]
+#     # extrinsic_T: [ -1.1, 0.255, -0.118]    
+#     # # extrinsic_R: [ 1, 0, 0, 
+#     # #                0, 1, 0, 
+#     # #                0, 0, 1]
+#     # extrinsic_R: [ 0, -1  ,0, 
+#     #                0,  0, -1, 
+#     #                1,  0,  0]
+#     extrinsic_T: [ 0.01728, -0.0646, -0.07813]    
+#     extrinsic_R: [-0.3197, -0.8291, -0.4586,
+#         -0.7711,  0.5211, -0.3678,
+#         0.5518,  0.1996, -0.8100]
+
+# publish:     
+#     scan_publish_en:  1       # 'false' will close all the point cloud output
+#     dense_publish_en: 1       # false will low down the points number in a global-frame point clouds scan.
+#     scan_bodyframe_pub_en: 1  # output the point cloud scans in IMU-body-frame

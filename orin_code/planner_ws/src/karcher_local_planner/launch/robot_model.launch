@@ -1,0 +1,36 @@
+<launch>
+  <!-- ========== 1. 可调参数 ========== -->
+  <!-- 车的整体缩放：0.5 = 缩小一半，2.0 = 放大两倍 -->
+  <arg name="scale" default="1.0"/>
+
+  <!-- STL 自身相对 car_link 的姿态（一般只用来做一次性修正） -->
+  <arg name="mesh_roll"  default="0.0"/>
+  <arg name="mesh_pitch" default="0.0"/>
+  <arg name="mesh_yaw"   default="0.0"/>  <!-- rad -->
+
+  <!-- 车在 world 坐标系中的位置和 yaw（这个是你最常改的“方向”） -->
+  <arg name="x"   default="0.0"/>
+  <arg name="y"   default="0.0"/>
+  <arg name="z"   default="0.0"/>
+  <arg name="yaw" default="0.0"/>   <!-- rad，比如 1.57 ≈ 90° -->
+
+  <!-- ========== 2. 加载 URDF → robot_description ========== -->
+  <param name="robot_description"
+         command="$(find xacro)/xacro $(find karcher_local_planner)/urdf/buggy.urdf.xacro
+                  scale:=$(arg scale)
+                  roll:=$(arg mesh_roll)
+                  pitch:=$(arg mesh_pitch)
+                  yaw:=$(arg mesh_yaw)"/>
+
+  <!-- ========== 3. 发布 TF：world → car_link ========== -->
+  <!-- 注意：这里的 car_link 就是 xacro 里写的 link 名字 -->
+  <node pkg="tf" type="static_transform_publisher" name="world_to_car_link"
+        args="$(arg x) $(arg y) $(arg z) 0 0 $(arg yaw) base_link car_link 100"/>
+
+  <!-- ========== 4. robot_state_publisher ========== -->
+  <!-- 只有一个 link 也可以用，用来把 URDF 变成 TF/RobotModel -->
+  <node pkg="robot_state_publisher" type="robot_state_publisher" name="car_state_publisher">
+    <param name="publish_frequency" type="double" value="1.0"/>
+  </node>
+
+</launch>

@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>hl_ctrl_mux</name>
+  <version>0.0.1</version>
+  <description>High-level control multiplexer: publish /cmd_vel_auto based on mode, tracker, collision, etc.</description>
+
+  <maintainer email="you@example.com">Your Name</maintainer>
+  <license>MIT</license>
+
+  <!-- 构建工具 -->
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <!-- 运行&编译依赖 -->
+  <depend>roscpp</depend>
+  <depend>std_msgs</depend>
+  <depend>geometry_msgs</depend>
+
+  <export/>
+</package>

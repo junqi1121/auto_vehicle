@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<robot name="my_car" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- 车模型所在的 link：car_link（不再叫 base_link） -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="1.2 0 1.1" rpy="0.0 0.0 0.0"/>
+      <geometry>
+	      <!--mesh filename="/home/paper/planner_ws/src/karcher_local_planner/meshes/hooke.dae" scale="1 1 1"/-->
+        <box size="3.0 1.4 2.2"/>
+      </geometry>
+      <!-- STL 相对 base_link 的姿态，如果模型前后/上下反了，在这儿调 -->
+      <material name="grey">
+        <color rgba="1.0 0.27 0.64 1.0"/>
+      </material>
+    </visual>
+
+  </link>
+
+</robot>

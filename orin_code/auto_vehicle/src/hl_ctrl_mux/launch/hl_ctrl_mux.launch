@@ -1,0 +1,31 @@
+<launch>
+
+  <arg name="mode_state_topic"          default="/mode_state"/>
+  <arg name="joy_topic"                 default="/cmd_ll_ctrl_joy"/>
+  <arg name="path_tracker_topic"        default="/cmd_vel_tracker"/>
+  <arg name="collision_detector_topic"  default="/collision_data"/>
+  <arg name="can_speed_topic"           default="/vehicle_speed_kph"/>
+  <arg name="out_topic"                 default="/cmd_ll_ctrl_auto"/>
+
+  <arg name="loop_rate_hz"              default="10.0"/>
+  <arg name="slowdown_ratio"            default="0.5"/>
+
+
+  <node pkg="hl_ctrl_mux"
+        type="hl_ctrl_mux_node"
+        name="hl_ctrl_mux"
+        output="screen"
+        respawn="true"
+        respawn_delay="2.0">
+
+    <param name="mode_state_topic"          value="$(arg mode_state_topic)"/>
+    <param name="joy_topic"                 value="$(arg joy_topic)"/>
+    <param name="path_tracker_topic"        value="$(arg path_tracker_topic)"/>
+    <param name="collision_detector_topic"  value="$(arg collision_detector_topic)"/>
+    <param name="can_speed_topic"           value="$(arg can_speed_topic)"/>
+    <param name="out_topic"                 value="$(arg out_topic)"/>
+
+    <param name="loop_rate_hz"              value="$(arg loop_rate_hz)"/>
+    <param name="slowdown_ratio"            value="$(arg slowdown_ratio)"/>
+  </node>
+</launch>

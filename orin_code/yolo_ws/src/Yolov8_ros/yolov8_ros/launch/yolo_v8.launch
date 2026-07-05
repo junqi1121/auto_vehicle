@@ -1,0 +1,42 @@
+<launch>
+  <!-- 路径与话题 -->
+  <arg name="weight_path" default="$(find yolov8_ros)/weights/yolov8x.pt" />
+  <arg name="image_topic" default="/orbbec/color/image_raw" />
+  <arg name="pub_topic"   default="/yolov8/BoundingBoxes" />
+  <arg name="camera_frame" default="camera_color_optical_frame" />
+  <arg name="conf" default="0.5" />
+
+  <!-- 性能/可视化 -->
+  <arg name="target_width" default="640" />          <!-- 推理分辨率宽度；<=0 使用原图 -->
+  <arg name="use_fp16" default="true" />             <!-- FP16（CUDA 有效） -->
+  <arg name="visualize" default="true" />           <!-- 发布可视化图像到 /yolov8/detection_image -->
+
+  <!-- TensorRT 相关 -->
+  <arg name="use_tensorrt" default="false" />        <!-- true: 若权重为 .pt，则首启在线导出 .engine 并切换引擎 -->
+  <!-- 提示：若你已手工导出 .engine，可直接将 weight_path 指向 .engine 并把 use_tensorrt 设为 false -->
+
+  <!-- 图像源格式 -->
+  <arg name="subscribe_compressed" default="false" /> <!-- true 订阅 /xxx/compressed 并自动解码 -->
+  <arg name="task" default="detect" />               <!-- 'detect' | 'segment' | 'classify' | 'pose' | 'obb' -->
+
+  <node pkg="yolov8_ros" type="yolo_v8.py" name="yolov8_ros" output="screen">
+    <!-- 基础参数 -->
+    <param name="weight_path"   value="$(arg weight_path)" />
+    <param name="image_topic"   value="$(arg image_topic)" />
+    <param name="pub_topic"     value="$(arg pub_topic)" />
+    <param name="camera_frame"  value="$(arg camera_frame)" />
+    <param name="conf"          value="$(arg conf)" />
+
+    <!-- 性能/可视化 -->
+    <param name="target_width"  value="$(arg target_width)" />
+    <param name="use_fp16"      value="$(arg use_fp16)" />
+    <param name="visualize"     value="$(arg visualize)" />
+
+    <!-- TensorRT 相关 -->
+    <param name="use_tensorrt"  value="$(arg use_tensorrt)" />
+
+    <!-- 图像源格式与任务类型 -->
+    <param name="subscribe_compressed" value="$(arg subscribe_compressed)" />
+    <param name="task" value ="$(arg task)" />
+  </node>
+</launch>

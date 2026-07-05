@@ -1,0 +1,10 @@
+<launch>
+  <include file="$(find pointcloud_to_laserscan)/launch/pcl2laserscan.launch"/>
+  <include file="$(find laser_scan_matcher)/demo/scan_matching.launch"/>
+  <node pkg="topic_tools"
+        type="throttle"
+        name="velodyne_throttle"
+        output="screen"
+        args="messages velodyne_points 4.0 velodyne_points_throttled" />
+  <node pkg="fast_lio" type="pose2d_to_odom.py" name="pose_to_odom_tf" output="screen"/>
+</launch>

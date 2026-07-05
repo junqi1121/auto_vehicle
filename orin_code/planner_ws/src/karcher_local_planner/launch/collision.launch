@@ -1,0 +1,46 @@
+ <launch>
+  <!-- <param name="/use_sim_time" value="true"/> -->
+   <arg name="euclidean_detector_namespace" default="/detection/lidar_euclidean_detector"/>
+  <!-- ****** Collision Detector Node ***** -->
+  <node pkg="karcher_local_planner" type="collision_detector" name="collision_detector" output="screen">
+    <!-- Topic Names -->
+    <!-- <param name="odom_topic"                        value="/odom"/> -->
+    <param name="odom_topic"                        value="/odom"/>
+    <!-- <param name="encoder_odom_topic"                value="/odometry/encoder"/>  -->
+    <!-- <param name="encoder_odom_topic"                value="/odometry/encoder"/>  -->
+    <param name="encoder_odom_topic"                value="/odom"/> 
+
+    <param name="detected_objects_topic"            value="/obstacle_detector/objects"/>
+
+    <!-- <param name="cmd_vel_out_topic"                 value="/cmd_vel_out"/> -->
+    <param name="cmd_vel_out_topic"                 value="/cmd_ll_ctrl"/>
+
+
+    <param name="collision_data"                    value="/collision_data"/>
+    <param name="virtual_bumper_rviz_topic"         value="/virtual_bumper_rviz"/>
+    <param name="dynamic_obstacle_path_topic"       value="/dyn_obs_rviz"/>
+
+    <!-- Planning Frequency -->
+    <param name="planning_frequency"                value="10"/>
+
+    <!-- Time Settings -->
+    <param name="lookahead_time"                    value="5.0"/>
+    <param name="delta_t"                           value="0.2"/>
+    
+    <!-- Thresholds -->
+    <param name="speed_threshold"                   value="0.5"/>  
+    <param name="dynamic_obstacle_speed"            value="0.3"/>
+    <param name="collision_time_threshold"          value="3.0"/>
+    <param name="vehicle_length"                    value="3.2"/>
+    <param name="safety_margin"                     value="0.3"/>
+
+    <param name="back_safety_margin"                value="0.15"/>
+    
+    <!-- Vehicle Dimensions -->
+    <param name="vehicle_width"                     value="1.4"/>
+    <!-- <param name="vehicle_length"                    value="3.2"/> -->
+    <param name="vehicle_length"                    value="5"/>
+
+    <param name="wheelbase_length"                  value="2.9"/>
+  </node>
+  </launch>

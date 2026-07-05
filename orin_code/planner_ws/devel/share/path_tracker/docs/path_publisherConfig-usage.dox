@@ -1,0 +1,9 @@
+\subsubsection usage Usage
+\verbatim
+<node name="path_publisher_node" pkg="path_tracker" type="path_publisher_node">
+  <param name="local_prev_wp_num" type="int" value="10" />
+  <param name="local_next_wp_num" type="int" value="30" />
+  <param name="speed_target" type="double" value="0.5" />
+</node>
+\endverbatim
+

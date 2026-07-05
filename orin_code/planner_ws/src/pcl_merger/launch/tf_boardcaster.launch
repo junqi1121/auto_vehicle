@@ -1,0 +1,13 @@
+<launch>
+
+  <!-- ========== base_link → e1 (from your parameters) ========== -->
+  <node pkg="tf2_ros" type="static_transform_publisher"
+        name="tf_base_to_e1"
+        args="2.8 0.03 0.715 0.0 0.01499943750632809 0.0 0.9998875021093592 base_link e1" />
+
+  <!-- ========== base_link → helios (from your parameters) ========== -->
+  <node pkg="tf2_ros" type="static_transform_publisher"
+        name="tf_base_to_helios"
+        args="1.84 0.125 2.11 -0.012637806772997272 -0.0098230912393895 -0.014122731466774112 0.999772144628159 base_link helios" />
+
+</launch>

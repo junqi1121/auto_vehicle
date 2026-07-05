@@ -1,0 +1,8 @@
+prefix=/home/paper/sensor_ws/install
+
+Name: wheeltec_dual_rtk_driver
+Description: Description of wheeltec_dual_rtk_driver
+Version: 0.0.0
+Cflags: 
+Libs: -L${prefix}/lib 
+Requires: 

@@ -1,0 +1,7 @@
+*.pt filter=lfs diff=lfs merge=lfs -text
+*.bag filter=lfs diff=lfs merge=lfs -text
+*.pgm filter=lfs diff=lfs merge=lfs -text
+*.o filter=lfs diff=lfs merge=lfs -text
+nuc_code/fast_lio/devel/lib/fast_lio_localization/fastlio_mapping filter=lfs diff=lfs merge=lfs -text
+orin_code/localization_ws/devel/lib/fast_lio/fastlio_mapping filter=lfs diff=lfs merge=lfs -text
+orin_code/lio_sam/devel/lib/lio_sam/lio_sam_mapOptmization filter=lfs diff=lfs merge=lfs -text

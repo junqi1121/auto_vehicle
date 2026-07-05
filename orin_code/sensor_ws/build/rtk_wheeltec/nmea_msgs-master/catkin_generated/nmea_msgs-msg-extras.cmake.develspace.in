@@ -1,0 +1,2 @@
+set(nmea_msgs_MESSAGE_FILES "/home/paper/sensor_ws/src/rtk_wheeltec/nmea_msgs-master/msg/Gpgga.msg;/home/paper/sensor_ws/src/rtk_wheeltec/nmea_msgs-master/msg/Gpgsa.msg;/home/paper/sensor_ws/src/rtk_wheeltec/nmea_msgs-master/msg/Gpgsv.msg;/home/paper/sensor_ws/src/rtk_wheeltec/nmea_msgs-master/msg/GpgsvSatellite.msg;/home/paper/sensor_ws/src/rtk_wheeltec/nmea_msgs-master/msg/Gprmc.msg;/home/paper/sensor_ws/src/rtk_wheeltec/nmea_msgs-master/msg/Gpgst.msg;/home/paper/sensor_ws/src/rtk_wheeltec/nmea_msgs-master/msg/Sentence.msg")
+set(nmea_msgs_SERVICE_FILES "")

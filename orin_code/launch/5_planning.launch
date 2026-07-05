@@ -1,0 +1,9 @@
+<launch>
+    <include file="/home/paper/planner_ws/src/hl_ctrl_mux/launch/hl_ctrl_mux.launch"/> 
+    <include file="/home/paper/planner_ws/src/ll_ctrl_mux/launch/ll_ctrl_mux.launch"/> 
+    <include file="/home/paper/planner_ws/src/pcl_merger/launch/two_pcl_merge.launch"/> 
+    <include file="/home/paper/planner_ws/src/lidar_obstacle_detector-main/launch/obstacle_detector.launch"/> 
+    <include file="/home/paper/planner_ws/src/karcher_local_planner/launch/collision.launch"/> 
+    <include file="/home/paper/planner_ws/src/path_tracker/launch/path_tracking.launch"/> 
+</launch>
+

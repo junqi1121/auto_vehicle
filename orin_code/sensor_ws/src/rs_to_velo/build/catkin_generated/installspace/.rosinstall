@@ -1,0 +1,2 @@
+- setup-file:
+    local-name: /home/lde/catkin_make/rs_to_velo/install/setup.sh

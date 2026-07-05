@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>can_speed</name>
+  <version>0.0.1</version>
+  <description>Publish vehicle speed from CAN (ID 0x755) as a ROS topic.</description>
+
+  <maintainer email="you@example.com">Your Name</maintainer>
+  <license>BSD</license>
+
+  <!-- 必须：修复 catkin_package 依赖错误 -->
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <!-- 运行时依赖（Python 节点） -->
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+</package>
+

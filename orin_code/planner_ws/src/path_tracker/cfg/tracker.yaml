@@ -1,0 +1,11 @@
+max_speed: 3.5
+min_speed: 0.5
+k_gain: 3.0
+PID_Kp: 0.1
+PID_Ki: 0.01
+PID_Kd: 0.0
+accel_max: 3.0
+tanh_gain: 2.5
+stanley_A: 1.0
+stanley_K: 0.15
+look_ahead_wp_num: 2

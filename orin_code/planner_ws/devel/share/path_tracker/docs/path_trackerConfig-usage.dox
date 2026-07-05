@@ -1,0 +1,17 @@
+\subsubsection usage Usage
+\verbatim
+<node name="path_tracker_node" pkg="path_tracker" type="path_tracker_node">
+  <param name="max_speed" type="double" value="3.0" />
+  <param name="min_speed" type="double" value="0.5" />
+  <param name="k_gain" type="double" value="3.0" />
+  <param name="PID_Kp" type="double" value="0.4" />
+  <param name="PID_Ki" type="double" value="0.1" />
+  <param name="PID_Kd" type="double" value="0.0" />
+  <param name="accel_max" type="double" value="3.0" />
+  <param name="tanh_gain" type="double" value="2.5" />
+  <param name="stanley_A" type="double" value="1.0" />
+  <param name="stanley_K" type="double" value="0.3" />
+  <param name="look_ahead_wp_num" type="int" value="2" />
+</node>
+\endverbatim
+

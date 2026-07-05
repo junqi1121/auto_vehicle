@@ -1,0 +1,8 @@
+prefix=/home/paper/sensor_ws/devel
+
+Name: orbbec_camera
+Description: Description of orbbec_camera
+Version: 2.4.7
+Cflags: -I/home/paper/sensor_ws/devel/include -I/home/paper/sensor_ws/src/OrbbecSDK_ROS1/include
+Libs: -L${prefix}/lib -lorbbec_camera
+Requires: camera_info_manager cv_bridge dynamic_reconfigure image_geometry image_transport message_filters message_runtime roscpp sensor_msgs std_srvs tf2 tf2_ros backward_ros

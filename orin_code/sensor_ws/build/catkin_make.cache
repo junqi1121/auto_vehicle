@@ -1,0 +1,2 @@
+OrbbecSDK_ROS1:fdilink_ahrs:rs_to_velo/src/rs_to_velodyne:rslidar_sdk:rtk_wheeltec/nmea_msgs-master:rtk_wheeltec/wheeltec_dual_rtk_driver:rtk_wheeltec/wheeltec_gps_driver
+-DCATKIN_DEVEL_PREFIX=/home/paper/sensor_ws/devel -DCMAKE_INSTALL_PREFIX=/home/paper/sensor_ws/install -G Unix Makefiles

@@ -1,0 +1,2 @@
+- setup-file:
+    local-name: /home/paper/sensor_ws/install/setup.sh

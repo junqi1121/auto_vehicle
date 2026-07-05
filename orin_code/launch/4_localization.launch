@@ -1,0 +1,4 @@
+<launch>
+    <arg name="map_djb" default="/home/paper/maps/SurfMap_filtered6.pcd"/>
+    <node pkg="pcl_ros" type="pcd_to_pointcloud" name="map_publisher" output="screen" args="$(arg map_djb) 5 _frame_id:=map cloud_pcd:=map_djb" />
+</launch>

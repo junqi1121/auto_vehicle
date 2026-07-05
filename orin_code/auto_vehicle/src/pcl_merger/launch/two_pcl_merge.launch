@@ -1,0 +1,6 @@
+<launch>
+    <!-- ========== PointCloud merger node ========== -->
+  <node pkg="pcl_merger" type="two_pcl_merge_node" name="two_pcl_merge_node" output="screen">
+    <param name="target_frame" value="base_link" />
+  </node>
+</launch>

@@ -1,0 +1,2 @@
+FAST_LIO:livox_ros_driver/livox_ros_driver
+-DCATKIN_DEVEL_PREFIX=/home/paper/localization_ws/devel -DCMAKE_INSTALL_PREFIX=/home/paper/localization_ws/install -G Unix Makefiles

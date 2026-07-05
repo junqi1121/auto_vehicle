@@ -1,0 +1,19 @@
+<launch>
+
+  <!-- Joystick Driver -->
+  <node name="joy_node" pkg="joy" type="joy_node" output="screen">
+    <param name="autorepeat_rate" value="10"/>
+  </node>
+  
+  <include file="$(find agv)/launch/joystick.launch"/>                                         <!-- joystick control -->
+  
+  <!-- Arduino Serial Node -->
+  <node name="arduino_serial" pkg="rosserial_python" type="serial_node.py" output="screen">
+    <param name="port" value="/dev/ttyACM0"/>
+    <param name="baud" value="230400"/>
+  </node>
+
+  <include file="$(find can_speed)/launch/can_speed.launch"/>                                  <!-- can speed feedback -->
+  
+  <include file="/home/paper/launch/tf.launch"/>             <!-- tf -->
+</launch>
