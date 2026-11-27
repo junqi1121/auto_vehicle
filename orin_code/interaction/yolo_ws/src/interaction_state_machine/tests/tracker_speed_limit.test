@@ -1,0 +1,29 @@
+<launch>
+  <arg name="tracker_binary" default="/home/paper/planner_ws/devel/lib/path_tracker/path_tracker_node" />
+  <arg name="tracker_config" default="/home/paper/planner_ws/src/path_tracker/cfg/tracker.yaml" />
+  <node pkg="interaction_state_machine" type="speed_limit.py"
+        name="speed_limit" output="screen" />
+  <node pkg="interaction_state_machine" type="run_tracker_for_test.py"
+        args="$(arg tracker_binary)" ns="path_tracker" name="path_tracker_node"
+        output="screen" required="true">
+    <rosparam command="load" file="$(arg tracker_config)" />
+    <remap from="/cmd_vel_tracker" to="/speed_limit_test/tracker_command" />
+    <remap from="/odom" to="/speed_limit_test/odom" />
+    <remap from="/vehicle_speed_kmh" to="/speed_limit_test/vehicle_speed" />
+    <remap from="/path_tracker/planning/local_path" to="/speed_limit_test/local_path" />
+  </node>
+  <node pkg="interaction_state_machine" type="run_tracker_for_test.py"
+        args="$(arg tracker_binary)" ns="direct_tracker" name="path_tracker_node"
+        output="screen" required="true">
+    <rosparam command="load" file="$(arg tracker_config)" />
+    <param name="speed_limit_topic" value="/speed_limit_test/direct_limit" />
+    <remap from="/cmd_vel_tracker" to="/speed_limit_test/direct_command" />
+    <remap from="/path_tracker/target_speed" to="/speed_limit_test/direct_target" />
+    <remap from="/path_tracker/current_speed" to="/speed_limit_test/direct_current" />
+    <remap from="/odom" to="/speed_limit_test/odom" />
+    <remap from="/vehicle_speed_kmh" to="/speed_limit_test/vehicle_speed" />
+    <remap from="/path_tracker/planning/local_path" to="/speed_limit_test/local_path" />
+  </node>
+  <test test-name="tracker_speed_limit_ros" pkg="interaction_state_machine"
+        type="test_tracker_speed_limit_ros.py" time-limit="90.0" />
+</launch>

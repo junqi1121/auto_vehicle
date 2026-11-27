@@ -1,12 +1,18 @@
 <launch>
+  <arg name="path_txt" default="/home/paper/maps/road_segmentation/pcd2/trajectory_front_link.txt" />
+  <arg name="speed_limit_topic" default="/speed_limit" />
+  <arg name="throttle_map" default="$(find path_tracker)/cfg/throttle_map.yaml" />
+  <!-- The publisher reads path_txt with its public NodeHandle. -->
+  <param name="path_tracker/path_txt" value="$(arg path_txt)" />
   <node ns="path_tracker" pkg="path_tracker" type="path_publisher_node" name="path_publisher_node" output="screen" >
     <rosparam command="load" file="$(find path_tracker)/cfg/path_publisher.yaml"/>
-    <param name="path_txt" value="$(find path_tracker)/trajectory/new_smooth.txt"/>
   </node>
 
   
   <node ns="path_tracker" pkg="path_tracker" type="path_tracker_node" name="path_tracker_node" output="screen" >
     <rosparam command="load" file="$(find path_tracker)/cfg/tracker.yaml"/>
+    <rosparam command="load" file="$(arg throttle_map)"/>
+    <param name="speed_limit_topic" value="$(arg speed_limit_topic)" />
   </node>
 
   

@@ -1,0 +1,140 @@
+Complete mapped traversable-area boundary for the existing local planner
+
+CURRENT DEFAULT: FULL BLUE-AREA OUTLINE
+The map publisher uses outputs_vehicle_completion/GlobalMap_XYZRGB_completed.pcd:
+10,253,519 points, including cleaned measured returns and reviewed inferred road/kerb.
+The complete current blue area replaces the previous partial kerb layer as default
+in road_boundary_overlay.launch and planning_with_road_boundary.launch.
+Original planner, localization, source maps and global configuration are unchanged.
+All new code, products, caches and verification logs remain in this workspace.
+
+Products
+  outputs_traversable_area/Road_Boundary.pcd
+    25,284 green XYZRGB points in frame map, at most 0.10 m sample spacing.
+    12 closed loops: 10 exterior contours and 2 internal nonroad-hole contours.
+    Total contour length 2,527.2 m, including the 0.20 m raster steps.
+  outputs_traversable_area/area_boundary_segments.json
+    Ordered closed XYZ curves with provenance; authoritative overlay input.
+  outputs_traversable_area/Traversable_Area.geojson
+    Full area polygons with holes. LOCAL MAP XY METRES, not longitude/latitude.
+  outputs_traversable_area/mask.npz
+    0.20 m area mask, origin, surface height, support type and component IDs.
+    Support 1 = current blue occupancy, measured or previously reviewed inferred.
+    Support 2 = bounded local completion between samples; 0 = outside.
+
+All 359,706 blue points are covered, including small disconnected components.
+Area is 6,614.76 m2: 5,607.56 from blue-occupied cells and 1,007.20 from local
+sampling completion (maximum 0.60 m distance to blue support). Nearby ground-level
+red returns and reviewed kerbs inhibit completion. Tree/canopy points are not
+projected into the mask. Three tiny unsupported barrier-only pinholes (0.16 m2)
+were filled; red-supported holes remain. Input PCD XYZ/colours/order are unchanged.
+
+These are semantic limits of the CURRENT LABELLED MAP. They include mapped road
+endpoints and unobserved-area limits, not only physical kerbs. Every curve is
+marked inferred, kind=traversable_area_limit; confidence is not a probability.
+Coverage of blue labels does not verify every label or traversability of unseen
+roads. XY discretization uncertainty is up to a grid cell. Previous products remain.
+
+Minimal integration
+  Existing perception -> /local_obstacles/grid and /local_obstacles/valid
+  Overlay outputs -> /local_obstacles_with_curbs/grid and /local_obstacles_with_curbs/valid
+  Native pcl_ros/pcd_to_pointcloud visualization -> /Road_Boundary
+  Latest cleaned/completed map visualization -> /Segmented_Map
+
+The overlay preserves grid dimensions, resolution, origin yaw, timestamp, frame
+and existing obstacles. Boundary-intersecting cells become occupancy 100; other
+cells retain their values, including unknown cells. Full segments are rasterized
+continuously. Exterior space is not blanket-filled as occupied. Existing consumers
+check XY footprint intersection; no vertical wall or extra vehicle inflation is
+added. Default additional boundary uncertainty margin is 0.0 m.
+
+planning_with_road_boundary.launch includes /home/paper/launch/5_planning.launch.
+Exactly four existing startup parameters change:
+  /collision_detector/obstacle_grid_topic
+  /collision_detector/obstacle_grid_valid_topic
+  /rollout_replanner/obstacle_grid_topic
+  /rollout_replanner/obstacle_grid_valid_topic
+All 13 original node configurations and every other original parameter are unchanged.
+The requested rollout collision_start_distance=5.0 m and tracking_frame=front_link
+are preserved, as are grid resolution 0.20 m and footprint margins. The existing
+active collision detector retains its own footprint checks and override behavior.
+
+Preview alongside existing perception (does NOT redirect the current planner)
+  cd /home/paper/maps/road_segmentation
+  ./start_road_boundary.bash preview
+
+RViz: Fixed Frame=map, PointCloud2 /Segmented_Map and /Road_Boundary, RGB8.
+Add Map /local_obstacles_with_curbs/grid to inspect the occupied-cell overlay.
+Without valid perception inputs, overlay validity remains false; the static cloud
+can still display. Status: /road_boundary_overlay/status.
+The live map and already refreshed boundary preview were verified against their
+full PCD payloads. A temporary duplicate map publisher was removed, retaining the
+user's newest-map launch. No original planner/localization process was restarted.
+
+Use the integrated planning wrapper
+  Stop the previous planning launch and standalone boundary preview first.
+  Start INSTEAD OF ~/5_planning.bash, never alongside a duplicate planning stack:
+    cd /home/paper/maps/road_segmentation
+    ./start_road_boundary.bash planning
+
+Topic parameters are read at startup. Preview does not redirect existing planner
+subscribers. The wrapper is ready for the next planning startup; it was not started
+here. Rollback: stop the wrapper and use the original ~/5_planning.bash again.
+No build, install, original stack edit or persistent environment change is required.
+
+Optional launch arguments (preview and planning)
+  publish_boundary_cloud:=false   disable visualization-only PCD publisher
+  boundary_margin_m:=0.0          additional map uncertainty margin, 0..0.20 m
+  boundary_file:=/absolute/path/inside/workspace/area_boundary_segments.json
+  boundary_pcd:=/absolute/path/inside/workspace/Road_Boundary.pcd
+  enable_inferred:=true           REQUIRED for the default semantic area product
+All default curves are inferred semantic limits. enable_inferred:=false disables
+all of them and reports invalid boundary input. Planning also forwards original
+rollout_preview, start_patchwork, replan_manager and grid_rviz arguments.
+Curves/PCD are loaded at startup; reload the preview after rebuilding.
+
+Previous partial physical-kerb layer (840.15 m) remains available:
+  ./start_road_boundary.bash preview \
+    boundary_file:="$PWD/outputs_road_boundary/boundary_segments.json" \
+    boundary_pcd:="$PWD/outputs_road_boundary/Road_Boundary.pcd"
+For that older product, enable_inferred:=false retains supported kerbs while
+excluding inferred ones. It does NOT enclose the complete blue area.
+
+Validity and resources
+  Missing/malformed boundary data or invalid perception -> output validity false.
+  Static boundaries cannot conceal perception failure. Feedback topic aliases
+  are rejected. Original cached-grid/no-age-expiry behavior remains unchanged;
+  no additional watchdog is added.
+  Offline: CPU only, one thread per worker, nice19, idle I/O, memory/load checks,
+  approximately 50 percent cooperative duty. No model run or bag replay.
+  Runtime: one-thread spatial lookup, no offline duty sleeps in callbacks.
+  Six representative rotated 167x152 grids: mean 21.62 ms for full-area overlay,
+  excluding ROS transport; this is not a live vehicle timing guarantee.
+  New logs/caches remain in the workspace. Existing Patchwork scripts keep their
+  pre-existing external paths; they were neither edited nor run.
+
+Visualizations
+  outputs_traversable_area/traversable_area_overview.png
+  outputs_traversable_area/traversable_area_local_reviews.png
+Blue = mapped footprint; green = complete exterior/interior limits. Offline views.
+
+Validation
+  12 extraction/topology tests and 20 rasterizer/adapter tests passed.
+  Independent audit: every raster interface covered, no invented connectors,
+  all blue points included, PCD/curve XYZ alignment, preserved holes/components.
+  Six rotated-grid overlays preserve incoming obstacles.
+  Launch audit: only four existing topic parameters differ; 5 m/front_link unchanged;
+  all three map launches use newest file without duplicate inference publishers.
+  Previous 44 checks against the unchanged native collision helper are retained
+  in outputs_road_boundary. No complete live vehicle trial was performed.
+
+Reproduce offline (no ROS nodes started)
+  python3 -B build_traversable_area.py
+  python3 -B road_boundary_overlay.py --check outputs_traversable_area/area_boundary_segments.json
+  python3 -B -m unittest test_traversable_area test_road_boundary_grid test_traversable_boundary_grid
+  python3 -B audit_traversable_area.py
+  python3 -B audit_traversable_launch.py
+
+Reports under outputs_traversable_area: report.json, independent_area_audit.json,
+launch_integration_audit.json, AREA_PRODUCTS.txt, segmented_map_live_verification.json,
+boundary_live_verification.json, segmented_map_duplicate_cleanup.json.

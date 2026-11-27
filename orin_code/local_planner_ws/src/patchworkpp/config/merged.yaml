@@ -1,0 +1,53 @@
+# Combined-output masks/range and legacy merged-cloud segmentation settings.
+# Dual-sensor ground-fitting parameters are independent in helios.yaml/e1.yaml;
+# those sensor nodes do NOT load this file. The combiner keeps this namespace.
+# In legacy mode /merged_points contains both LiDARs transformed into base_link.
+cloud_topic: /merged_points
+expected_frame: base_link
+# Vehicle-return prism: full rollout footprint width, rear bumper to front E1.
+# X: E1 (2.8 m) minus configured vehicle length (4.0 m) = -1.2 m rear.
+# Y: +/- (vehicle_width/2 + side_margin) = +/-0.9 m. No Z limits.
+self_filter_enabled: true
+self_min_x: -1.2
+self_max_x: 2.8
+self_min_y: -0.9
+self_max_y: 0.9
+# Nominal road Z in base_link; adjust if base_link is above the road.
+input_ground_z: 0.0
+# Force surviving low points into ground over the full 30 m coverage.
+# Applied AFTER segmentation/self filtering; the XY box encloses the radial range.
+# All bounds use restored base_link coordinates; Z is relative to input_ground_z.
+# Applies to BOTH sensors in the merged cloud. Includes kerbs/objects in this band.
+# near_ground_override_enabled: true  # previous value
+# near_ground_override_enabled: false  # kerb trial; previous value
+near_ground_override_enabled: true
+# near_ground_min_x: 2.8  # previous near-front bounds
+near_ground_min_x: -30.0
+# near_ground_max_x: 5.0  # previous near-front bounds
+near_ground_max_x: 30.0
+# near_ground_min_y: -2.35  # previous near-front bounds
+near_ground_min_y: -30.0
+# near_ground_max_y: 2.35  # previous near-front bounds
+near_ground_max_y: 30.0
+near_ground_height: 0.25
+# Internal algorithm origin only. Output coordinates are restored to base_link.
+virtual_sensor_height: 2.11
+enable_RNR: false
+min_r: 0.5
+max_r: 30.0
+# Conservative ground classification to preserve ~0.25 m kerbs as non-ground.
+th_seeds: 0.08
+th_dist: 0.065
+# Recover likely ground patches using temporal ground revert.
+enable_TGR: true
+visualize: false
+verbose: false
+
+# Atomic per-sensor classification matching. Keep acquisition stamps/static TF.
+max_stamp_skew: 0.1
+cloud_timeout: 1.0
+sync_queue_size: 8
+# Prefer a close acquisition match; briefly wait for the slower fitter when
+# only a looser (but still <= max_stamp_skew) pair is available.
+preferred_stamp_skew: 0.02
+sync_wait: 0.03

@@ -1,0 +1,7 @@
+<launch>
+  <include file="$(find interaction_state_machine)/launch/state_machine.launch">
+    <arg name="start_station_handling" value="false" />
+  </include>
+  <test test-name="state_machine_ros" pkg="interaction_state_machine"
+        type="test_state_machine_ros.py" time-limit="30.0" />
+</launch>

@@ -1,0 +1,86 @@
+tracking_frame: odom
+# Display projection only; authoritative /dt/tracks and histories remain in odom.
+visualization_frame: map
+# Lifetime for unmatched objects only, not a detector-stream gap limit.
+# Last-matched objects get one normal association chance when input resumes.
+max_age_seconds: 1.0
+# Clear published stale output/history; retain internal KF/IDs until next input.
+input_timeout_seconds: 1.0
+max_input_age_seconds: 1.0
+# Process delayed measurements with their original stamps; age remains visible.
+# With false, max_input_age_seconds is a rejection threshold; with true, a warning threshold.
+allow_delayed_inputs: true
+future_stamp_tolerance_seconds: 0.2
+tf_timeout: 0.03
+max_detections: 128
+max_input_detections: 2048
+max_tracks: 128
+min_score: 0.35
+association: greedy
+distance_gate_m: 6.0
+class_names: [car, truck, construction_vehicle, bus, trailer, barrier, motorcycle, bicycle, pedestrian, traffic_cone]
+# Preserve the native ten-class ID/name map; enable IDs 0, 1, 3, 6, 7, 8.
+tracked_classes: [car, truck, bus, motorcycle, bicycle, pedestrian]
+position_variance: 0.25
+yaw_variance: 0.25
+dimension_variance: 0.25
+acceleration_std: 3.0
+yaw_process_variance: 0.05
+dimension_process_variance: 0.01
+use_initial_detector_velocity: false
+initial_velocity_variance: 25.0
+tf_translation_jump_margin_m: 2.0
+tf_max_speed_mps: 40.0
+tf_rotation_jump_margin_rad: 0.3
+tf_max_yaw_rate_rps: 2.0
+max_box_tilt_rad: 0.35
+max_coordinate_m: 1000000.0
+max_box_dimension_m: 40.0
+max_detector_speed_mps: 100.0
+# All six classes use a joint constant-turn-rate EKF [x,y,vx,vy,yaw_rate].
+# Forecasts hold a scaled copy of the estimated yaw rate constant; see below.
+motion:
+  min_matches: 2
+  min_span_sec: 0.1
+  recent_window_sec: 1.5
+  max_observation_gap_sec: 0.75
+  max_coast_sec: 0.35
+  # 0 disables source/observation-age rejection; preserve timestamps and full delay compensation.
+  max_source_age_sec: 0.0
+  min_score: 0.2
+  # These turn-evidence thresholds qualify yaw_rate_valid metadata only.
+  # They do not activate/deactivate the turn model or force a straight forecast.
+  min_turn_speed_mps: 1.0
+  min_turn_displacement_m: 1.0
+  min_turn_matches: 5
+  min_turn_span_sec: 1.0
+  max_history_points: 32
+  position_jump_margin_m: 1.5
+  position_std_limit_m: 2.0
+  velocity_std_limit_mps: 3.0
+  yaw_rate_std_limit_rps: 0.35
+  # 0 disables forecast-uncertainty rejection; uncertainty is still calculated/published.
+  max_forecast_position_std_m: 0.0
+  class_speed_limits: {car: 40.0, truck: 40.0, bus: 40.0, motorcycle: 35.0, bicycle: 15.0, pedestrian: 4.5}
+  max_abs_yaw_rate_rps: 1.5
+  position_variance: 0.25
+  acceleration_noise_std: 2.0
+  turn_acceleration_noise_std: 0.2
+  innovation_gate_chi2: 9.21
+# Default MarkerArray shows current boxes, class/ID with suppression reasons,
+# recent matched history and qualified future lines together.
+show_track_labels: true
+show_predictions: true
+show_track_cubes: true
+show_track_paths: true
+publish_track_boxes: true
+# Five-second prediction, retaining 0.1-second spacing (51 points per target).
+prediction_horizon_sec: 5.0
+# Applies after propagation to forecast_start, only to the future trajectory.
+# Source-time motion metadata and the stored filter state remain unscaled.
+prediction_yaw_rate_scale: 0.5
+history_seconds: 3.0
+history_max_points: 50
+history_max_gap_seconds: 0.5
+track_label_height_m: 0.55
+track_path_width_m: 0.08

@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>road_boundary_tools</name>
+  <version>0.1.0</version>
+  <description>Optional static road-boundary overlay for the existing local obstacle grid.</description>
+  <maintainer email="paper@localhost">Map workspace</maintainer>
+  <license>BSD-3-Clause</license>
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>pcl_ros</exec_depend>
+</package>

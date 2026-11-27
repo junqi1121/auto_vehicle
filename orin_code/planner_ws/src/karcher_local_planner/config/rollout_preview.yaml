@@ -1,0 +1,97 @@
+# Rollout generation always runs. Tracker path_source=1 opts into manager decisions.
+route_topic: /path_tracker/planning/global_path
+obstacles_topic: /obstacle_detector/objects
+# Additional obstacle evidence used for candidates and committed-path validation.
+use_obstacle_grid: true
+obstacle_grid_topic: /local_obstacles/grid
+# Grid validity is explicit; the last valid grid does not expire with age.
+grid_occupied_threshold: 50
+# This is an obstacle mask, not observed free space. Unmarked cells remain unknown.
+grid_unknown_is_obstacle: false
+# Planning may extend beyond the moving local grid. Warn on missing coverage,
+# check all covered cells, and keep detected obstacles/road edges blocking.
+# The execution collision monitor still rejects uncovered immediate footprints.
+outside_grid_is_warning: true
+max_grid_cells: 500000
+max_grid_cell_checks: 6000000
+odom_topic: /odom
+map_frame: map
+# Generate the raw geometric rollout at the rear reference, then connect the
+# current front axle to a forward section before publishing/collision checking.
+robot_frame: base_link
+tracking_frame: front_link
+front_join_distance: 1.0       # m along raw rollout beyond the front-axle projection.
+front_join_search_distance: 4.0 # m maximum forward join search from that projection.
+
+planning_frequency: 5.0
+candidate_count: 7             # Odd number; centre plus three each side.
+lateral_spacing: 0.75          # m; offsets -2.25, -1.5, -0.75, 0, +0.75, +1.5, +2.25.
+horizon: 15.0                  # m; normal reference preview, independent of /speed_limit.
+# Extend candidates individually when departure + hold + return need more room.
+# Full extended geometry is checked; grid collisions are checked within coverage.
+max_horizon: 25.0              # m along reference; hard extension ceiling, not a sensing guarantee.
+rejoin_tail_distance: 1.0       # m on reference after the offset return completes.
+path_spacing: 0.2              # m
+# Skip obstacle overlap for the first 5 m of front-reference path travel.
+# Geometry/corridor checks still cover the prefix; 0 restores full checking.
+collision_start_distance: 5.0
+roll_in_distance: 2.0          # m minimum entry; larger lateral changes need more room.
+roll_in_speed_factor: 2.0      # Entry >= speed * this value, plus curvature allowance.
+# Cubic transition has a stronger early response than the previous quintic.
+early_lateral_response: true
+hold_distance: 0.5             # m plateau; keep room for wider shifts in 15 m.
+return_distance: 6.0           # m minimum return; widened by the curvature allowance.
+
+# Assumed preview corridor around the SMOOTHED reference, in metres. This
+# is NOT a measured road boundary and gives no assurance about curbs/grass.
+# Rejection is disabled; retain the 4 m guide for visualization.
+# Set true to check all padded vehicle corners against this assumed corridor.
+check_preview_corridor: false
+corridor_half_width: 4.0
+max_route_deviation: 3.0
+# Separate centreline bound against the ORIGINAL global polyline, before smoothing.
+max_global_path_deviation: 3.0
+# Retained-path validation rejects tracking errors beyond this distance.
+validation_tracking_error: 2.0
+
+# Front/rear bounds match ego checking; lateral padding is independent.
+# front = (length-wheelbase)/2 + front_margin = 0.625 m
+# back  = (length+wheelbase)/2 + rear_margin   = 3.125 m
+# half-width = width/2 + side_margin          = 0.775 m
+vehicle_length: 3.35
+vehicle_width: 1.35
+wheelbase: 2.9
+# side_margin: 0.2  # previous value
+side_margin: 0.10
+# Preserve the previous 2*0.20 m front padding independently of side_margin.
+front_margin: 0.40
+# rear_margin: 0.15  # previous value
+rear_margin: 0.0
+max_steering_degrees: 30.0     # Assumed ROAD-WHEEL angle; confirm on vehicle.
+# Disable hard turning-radius rejection for both new and committed paths.
+# Nominal transition lengths, curvature costs and swept collision checks remain.
+# This does not change the tracker's physical steering limit.
+check_turning_radius: false
+# Used only if the optional hard radius check is explicitly re-enabled.
+curvature_tolerance: 0.20
+
+# Prefer the zero-offset candidate whenever it passes ALL feasibility checks.
+# If blocked/infeasible, use the costs below to select a safe alternative.
+prefer_centre_path: true
+centre_weight: 1.0
+transition_weight: 1.5
+curvature_weight: 10.0
+clearance_weight: 0.5
+switch_cost_margin: 0.2        # Retain feasible previous offset unless better by this much.
+
+# Saved global route geometry has no age-based expiry.
+obstacles_timeout: 1.0
+odom_timeout: 1.0
+tf_timeout: 1.0
+reference_smoothing_iterations: 30
+max_path_points: 400
+max_obstacles: 200             # Exceeding the limit invalidates the preview, never drops boxes.
+
+# Explicit grid-only mode: bounding boxes are neither subscribed nor required.
+obstacle_source: grid
+obstacle_grid_valid_topic: /local_obstacles/valid

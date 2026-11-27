@@ -1,0 +1,22 @@
+<launch>
+  <arg name="input_topic" default="/merged_points"/>
+  <arg name="model_frame" default="helios"/>
+  <arg name="fixed_frame" default="odom"/>
+  <arg name="visualization_frame" default="map"/>
+  <arg name="engine_path" default="/home/paper/detection_tracking/models/centerpoint_rpn.plan"/>
+  <!-- 0 disables the inference rate cap; positive values set a cap in Hz. -->
+  <arg name="max_inference_hz" default="0.0"/>
+  <arg name="allow_delayed_inputs" default="true"/>
+  <group ns="dt">
+    <node pkg="dt_centerpoint" type="dt_centerpoint_node" name="centerpoint" output="screen" respawn="false">
+      <rosparam command="load" file="$(find dt_centerpoint)/config/centerpoint.yaml"/>
+      <param name="input_topic" value="$(arg input_topic)"/>
+      <param name="model_frame" value="$(arg model_frame)"/>
+      <param name="fixed_frame" value="$(arg fixed_frame)"/>
+      <param name="visualization_frame" value="$(arg visualization_frame)"/>
+      <param name="engine_path" value="$(arg engine_path)"/>
+      <param name="max_inference_hz" value="$(arg max_inference_hz)"/>
+      <param name="allow_delayed_inputs" value="$(arg allow_delayed_inputs)" type="bool"/>
+    </node>
+  </group>
+</launch>

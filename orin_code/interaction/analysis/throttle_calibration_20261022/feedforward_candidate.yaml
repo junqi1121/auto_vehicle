@@ -1,0 +1,37 @@
+review_required: true
+applied_to_controller: false
+input_units: target speed m/s
+output_units: final Arduino throttle percentage points
+interpolation: piecewise linear inside measured coverage
+extrapolation_allowed: false
+coverage_mps:
+- 0.19658427298603137
+- 3.6359261258681754
+zero_speed_command_percent: 0
+below_coverage: Not characterized; do not linearly interpolate from standstill as
+  a validated calibration.
+measured_points:
+- speed_mps: 0.19658427298603137
+  throttle_percent: 10.0
+- speed_mps: 1.302295914229411
+  throttle_percent: 20.0
+- speed_mps: 2.2206873390234025
+  throttle_percent: 30.0
+- speed_mps: 2.7877273037698274
+  throttle_percent: 40.0
+- speed_mps: 3.2329612010829076
+  throttle_percent: 50.0
+- speed_mps: 3.6359261258681754
+  throttle_percent: 60.0
+high_throttle_observation:
+  throttle_percent: 80
+  last2_speed_mps: 4.158760269326216
+  used_in_map: false
+  reason: Only about 2.5 seconds at terminal plateau; final 5-second window includes
+    acceleration.
+limitations:
+- One hold per percentage, one route/direction; no repeatability or grade/load/SOC
+  validation.
+- A steady-speed map is not an acceleration or brake model.
+- Bypass/invert both existing PC tanh mappings before using final-percent values.
+- Stop and obstacle braking must override feedforward as well as feedback.

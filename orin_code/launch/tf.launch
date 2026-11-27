@@ -9,10 +9,10 @@
 	<!-- for publishing only -->
 	<node pkg="tf" type="static_transform_publisher" name="baselink_to_imu" args="0 0 0.768 0 3.14159 0 base_link imu 100" />
 	<node pkg="tf" type="static_transform_publisher" name="baselink_to_realsense" args="0.04 0 1.04 3.14159 0 0 base_link realsense_link 100" />
-	<node pkg="tf" type="static_transform_publisher" name="baselink_to_e1" args="2.80 0.03 0.715 0 0.085 -0.05 base_link e1 100" />
+	<node pkg="tf" type="static_transform_publisher" name="baselink_to_e1" args="2.80 0.03 0.655 0 0.050 -0.02 base_link e1 100" />
 	<node pkg="tf" type="static_transform_publisher" name="baselink_to_radar" args="2.80 -0.1 0.825 0 0.085 -0.05 base_link radar_10.13.1.132 100" />
-	<node pkg="tf" type="static_transform_publisher" name="baselink_to_helios" args="1.840 0.125 2.110 -0.028 0.045 -0.075 base_link helios 100" />
-	<node pkg="tf" type="static_transform_publisher" name="baselink_to_velodyne" args="1.840 0.125 2.110 -0.028 0.045 -0.075 base_link velodyne 100" />
+	<node pkg="tf" type="static_transform_publisher" name="baselink_to_helios" args="1.840 0.125 2.110 -0.028 0.015 -0.015 base_link helios 100" />
+	<node pkg="tf" type="static_transform_publisher" name="baselink_to_velodyne" args="1.840 0.125 2.110 -0.028 0.015 -0.015 base_link velodyne 100" /> <!--REMEMEBER TO CHANGE EXTRINSICS IN FAST_LIO_LOCALIZATION-->
 	<node pkg="tf" type="static_transform_publisher" name="baselink_to_gnss" args="-0.120 0.125 2.176 -0.028 -0.020 0 base_link gnss 100" />
 	<!--node pkg="tf" type="static_transform_publisher" name="gnss_to_gnss_odom" args="0 -0.122 -2.178 0 0.020 0.028 gps_odom_head base_link 100" /-->
 	<node pkg="tf" type="static_transform_publisher" name="baselink_to_orbbec" args="2.00 0.125 2.007 -0.028 -0.020 -0.04 base_link orbbec_link 100" />

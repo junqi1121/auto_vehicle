@@ -1,13 +1,13 @@
 cluster_max_size: 2000
-cluster_min_size: 5
+cluster_min_size: 20
 cluster_threshold: 0.2
 ground_threshold: 0.2
 roi_max_x: 30.0
 roi_max_y: 10.0
-roi_max_z: 2.2
+roi_max_z: 1.75
 roi_min_x: -10.0
 roi_min_y: -10.0
-roi_min_z: 0.2
+roi_min_z: 0.25
 use_pca_box: true
 use_tracking: false
 voxel_grid_size: 0.2

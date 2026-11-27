@@ -1,0 +1,6 @@
+<launch>
+  <node pkg="interaction_state_machine" type="speed_limit.py"
+        name="speed_limit" output="screen" />
+  <test test-name="speed_limit_ros" pkg="interaction_state_machine"
+        type="test_speed_limit_ros.py" time-limit="45.0" />
+</launch>

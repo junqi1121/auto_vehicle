@@ -1,0 +1,10 @@
+# Recheck a retained rollout against CURRENT inputs. Geometry is in map.
+nav_msgs/Path path
+---
+bool valid
+string reason
+time checked_at
+
+# Explicit classification for obstacle-only override; never parse human text.
+bool inputs_valid
+bool obstacle

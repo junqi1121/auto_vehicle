@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -e
+BOUNDARY_TASK_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)"
+exec /usr/bin/python3 -B "$BOUNDARY_TASK_ROOT/road_boundary_overlay.py" "$@"

@@ -1,0 +1,35 @@
+<launch>
+  <arg name="start_patchwork" default="true"/>
+  <arg name="patchwork_workspace" default="/home/paper/local_planner_ws"/>
+  <arg name="grid_rviz" default="false"/>
+  <group ns="patchworkpp">
+    <node if="$(arg start_patchwork)" pkg="karcher_local_planner"
+          type="patchwork_merged_preview.bash" name="helios" output="screen">
+      <rosparam command="load" file="$(arg patchwork_workspace)/src/patchworkpp/config/helios.yaml"/>
+      <param name="max_rate" value="10.0"/>
+      <env name="PATCHWORK_WORKSPACE" value="$(arg patchwork_workspace)"/>
+    </node>
+  </group>
+  <group ns="patchworkpp">
+    <node if="$(arg start_patchwork)" pkg="karcher_local_planner"
+          type="patchwork_merged_preview.bash" name="e1" output="screen">
+      <rosparam command="load" file="$(arg patchwork_workspace)/src/patchworkpp/config/e1.yaml"/>
+      <param name="max_rate" value="10.0"/>
+      <env name="PATCHWORK_WORKSPACE" value="$(arg patchwork_workspace)"/>
+    </node>
+    <node if="$(arg start_patchwork)" pkg="karcher_local_planner"
+          type="patchwork_classified_merger.bash" name="merged" output="screen">
+      <rosparam command="load" file="$(arg patchwork_workspace)/src/patchworkpp/config/merged.yaml"/>
+      <param name="max_stamp_skew" value="0.1"/>
+      <param name="cloud_timeout" value="1.0"/>
+      <env name="PATCHWORK_WORKSPACE" value="$(arg patchwork_workspace)"/>
+    </node>
+  </group>
+  <!-- Grid YAML enables /Road_Boundary in both the shared grid and boundary checks. -->
+  <node pkg="karcher_local_planner" type="nonground_obstacle_grid" name="local_obstacles" output="screen">
+    <rosparam command="load" file="$(find karcher_local_planner)/config/nonground_obstacle_grid.yaml"/>
+    <env name="ROS_LOG_DIR" value="$(arg patchwork_workspace)/log/ros"/>
+  </node>
+  <node if="$(arg grid_rviz)" pkg="rviz" type="rviz" name="obstacle_grid_rviz"
+        args="-d $(find karcher_local_planner)/rviz/obstacle_grid.rviz"/>
+</launch>

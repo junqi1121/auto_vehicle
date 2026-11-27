@@ -8,10 +8,17 @@ find_package(catkin REQUIRED COMPONENTS
   roscpp
   std_msgs
   geometry_msgs
+  sensor_msgs
+  karcher_local_planner
+  dynamic_reconfigure
+)
+
+generate_dynamic_reconfigure_options(
+  cfg/HlCtrlMux.cfg
 )
 
 catkin_package(
-  CATKIN_DEPENDS roscpp std_msgs geometry_msgs
+  CATKIN_DEPENDS roscpp std_msgs geometry_msgs sensor_msgs karcher_local_planner dynamic_reconfigure
 )
 
 include_directories(
@@ -20,6 +27,11 @@ include_directories(
 
 add_executable(hl_ctrl_mux_node
   src/hl_ctrl_mux.cpp
+)
+
+add_dependencies(hl_ctrl_mux_node
+  ${${PROJECT_NAME}_EXPORTED_TARGETS}
+  ${catkin_EXPORTED_TARGETS}
 )
 
 target_link_libraries(hl_ctrl_mux_node

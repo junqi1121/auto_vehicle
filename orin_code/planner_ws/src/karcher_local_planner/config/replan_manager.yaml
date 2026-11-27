@@ -1,0 +1,44 @@
+# Decision outputs; tracker path_source=0 is original (default), 1 opts into execution.
+global_path_topic: /path_tracker/planning/global_path
+path_plan_topic: /path_plan
+# Tangent-matched connector back to the unchanged original global route.
+splice_join_length: 2.0
+rollout_topic: /rollout_replanner/selected_path
+validation_service: /rollout_replanner/validate_path
+inputs_ready_topic: /rollout_replanner/inputs_ready
+mode_topic: /mode_state
+interaction_topic: /interaction/state
+map_frame: map
+robot_frame: front_link
+frequency: 5.0
+no_progress_timeout: 5.0
+# Extra startup allowance on a committed replan (and after a pause/fault),
+# so brake-release debounce cannot immediately trigger another stall.
+replan_start_grace: 2.0
+minimum_progress: 0.20
+max_global_path_deviation: 3.0
+autonomous_mode: 3
+require_interaction_state: true
+# For stationary/manual VISUALIZATION of manager decisions only; never changes mode.
+monitor_in_manual: false
+# Global geometry is cached without age-based expiry.
+candidate_timeout: 1.0
+tf_timeout: 1.0
+validation_timeout: 1.0
+tracking_error: 2.0
+completion_distance: 0.5
+rejoin_distance: 0.50
+rejoin_heading_degrees: 45.0
+# Hand back during return once near/aligned with a freshly validated original route.
+# Gate is after the committed maximum-offset section AND at least this progress.
+early_rejoin_enabled: true
+early_rejoin_min_progress: 1.0
+goal_distance: 0.5
+preview_distance: 15.0
+# Physical path-length budget, separate from the moving tracker window above.
+# Matches rollout validator's 2 * max_horizon (25 m); full frozen path is revalidated.
+max_replan_path_length: 50.0
+preview_spacing: 0.20
+
+# Actual tracker selection gates replanning visualization and speed-cap activity.
+tracker_path_source_topic: /path_tracker/path_source

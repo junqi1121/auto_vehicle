@@ -1,0 +1,54 @@
+Panels:
+  - Class: rviz/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Fixed Frame: map
+    Background Color: 48; 48; 48
+    Frame Rate: 15
+  Displays:
+    - Class: rviz/Grid
+      Name: Reference grid
+      Enabled: true
+      Cell Size: 1
+      Plane Cell Count: 80
+      Alpha: 0.25
+    - Class: rviz/Map
+      Name: LiDAR and road boundary grid
+      Enabled: true
+      Topic: /local_obstacles/grid
+      Color Scheme: map
+      Alpha: 0.8
+      Draw Behind: false
+      Unreliable: false
+      Use Timestamp: true
+    - Class: rviz/Map
+      Name: Road boundary only
+      Enabled: false
+      Topic: /local_obstacles/boundary_grid
+      Color Scheme: costmap
+      Alpha: 0.9
+      Draw Behind: false
+      Unreliable: false
+      Use Timestamp: true
+    - Class: rviz/MarkerArray
+      Name: Collision footprints and blocking cell
+      Enabled: true
+      Marker Topic: /collision_detector/prediction_markers
+    - Class: rviz/MarkerArray
+      Name: Rollout candidates
+      Enabled: true
+      Marker Topic: /rollout_replanner/markers
+  Views:
+    Current:
+      Class: rviz/TopDownOrtho
+      Name: Top down
+      Target Frame: base_link
+      Scale: 15
+      Angle: 0
+      X: 0
+      Y: 0
+Window Geometry:
+  Width: 1200
+  Height: 800

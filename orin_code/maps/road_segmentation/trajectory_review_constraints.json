@@ -1,0 +1,10 @@
+{
+  "scope": "This map and verified trajectory only; conservative review of ambiguous outer ramp bands.",
+  "evidence": "Original GlobalMap point cross-sections show continuous ground rising about 0.55 m by 14 m left of the trajectory, but no reliable inner/far curb or consistent road-width support. Adjacent main-road sections support the inner band; the outer band may be an opening, ramp or sidewalk and remains unknown.",
+  "constraints": [
+    {"station_index": 287, "pose_index": 250, "side": "left", "maximum_extent_m": 5.0},
+    {"station_index": 288, "pose_index": 251, "side": "left", "maximum_extent_m": 5.0},
+    {"station_index": 290, "pose_index": 253, "side": "left", "maximum_extent_m": 5.0}
+  ],
+  "interpretation": "The 5 m limit is a conservative reviewed extent, not a detected physical curb. Never remove previous confirmed blue points. Outside this prior, labels are unknown rather than confirmed non-road."
+}

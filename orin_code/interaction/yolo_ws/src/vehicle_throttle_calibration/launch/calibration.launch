@@ -1,0 +1,16 @@
+<launch>
+  <arg name="config" default="$(find vehicle_throttle_calibration)/config/calibration.yaml" />
+  <arg name="project_root" default="$(find vehicle_throttle_calibration)/../../.." />
+  <arg name="run_label" default="rb_throttle" />
+  <arg name="run_notes" default="" />
+  <arg name="start_reconfigure_gui" default="true" />
+  <node pkg="vehicle_throttle_calibration" type="throttle_calibration_node.py"
+        name="throttle_calibration" output="screen" required="true">
+    <rosparam command="load" file="$(arg config)" />
+    <param name="project_root" value="$(arg project_root)" />
+    <param name="run_label" value="$(arg run_label)" />
+    <param name="run_notes" value="$(arg run_notes)" />
+  </node>
+  <node if="$(arg start_reconfigure_gui)" pkg="rqt_reconfigure" type="rqt_reconfigure"
+        name="throttle_calibration_reconfigure" output="screen" />
+</launch>

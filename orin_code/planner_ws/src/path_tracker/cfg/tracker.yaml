@@ -1,11 +1,69 @@
+# Restart defaults to the replan manager. Switch live in path_tracker_node.
+path_source: 1
+manager_path_topic: /path_plan
+manager_decision_topic: /replan_manager/route_state
+global_path_topic: /path_tracker/planning/global_path
+forward_window_distance: 15.0
+# Full global/path_plan geometry is cached; only manager decisions require a heartbeat.
+manager_path_timeout: 1.0
+manager_tf_timeout: 1.0
+# Front-axle distance allowed when acquiring/following the original global route.
+# Applies to direct global tracking and manager ORIGINAL state; existing Stanley
+# steering brings the vehicle back to the route. Collision checks still apply.
+global_tracking_error: 2.0
+# Front-axle distance allowed from committed replanned paths.
+manager_tracking_error: 2.0
+manager_lookahead_distance: 0.8
+manager_endpoint_distance: 0.25
+# Request zero speed and active braking in the last metres of the full
+# original global route (also manager ORIGINAL). Committed paths unchanged.
+global_endpoint_brake_distance: 10.0
 max_speed: 3.5
 min_speed: 0.5
-k_gain: 3.0
-PID_Kp: 0.1
+k_gain: 5.0
+# Legacy normalized gains used ONLY by the separate brake branch.
+PID_Kp: 0.5
 PID_Ki: 0.01
 PID_Kd: 0.0
 accel_max: 3.0
 tanh_gain: 2.5
-stanley_A: 1.0
-stanley_K: 0.15
+stanley_A: 0.8
+stanley_K: 0.17
 look_ahead_wp_num: 2
+# Initial integral/overspeed protection settings; tune on the vehicle.
+integral_output_limit: 0.1
+overspeed_enter_margin: 0.2
+overspeed_exit_margin: 0.05
+pid_max_dt: 0.25
+
+# Lookup-assisted traction PID in FINAL throttle percentage points.
+# Initial P-only assist; enable a small speed_Ki on the vehicle after inspection.
+speed_Kp: 4.0
+speed_Ki: 0.0
+speed_Kd: 0.0
+speed_integral_limit_percent: 5.0
+speed_correction_limit_percent: 10.0
+reference_accel: 0.20
+reference_decel: 1.50
+throttle_rise_percent_per_second: 20.0
+throttle_fall_percent_per_second: 100.0
+feedback_timeout: 1.0
+
+# Active braking only when path curvature lowers the positive speed target.
+# Percentages below describe the final demand AFTER HL-mux tanh shaping.
+turn_brake_limit_percent: 50.0
+turn_brake_Kp: 40.0
+turn_brake_enter_margin: 0.30
+turn_brake_exit_margin: 0.10
+
+# Xbox-layout A: obstacle-only override while held. Requires release after auto entry.
+force_forward_speed: 1.75
+force_forward_button: 0
+force_forward_cancel_button: 1
+force_forward_brake_axis: 2
+force_forward_brake_button: -1
+force_forward_joy_timeout: 0.3
+control_safety_timeout: 1.0
+
+# Xbox B: hold for zero autonomous target speed; valid release resumes control.
+temporary_stop_button: 1

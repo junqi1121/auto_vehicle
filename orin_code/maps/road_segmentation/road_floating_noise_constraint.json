@@ -1,0 +1,21 @@
+{
+  "scope_xy": [
+    [
+      -153.0,
+      -35.0
+    ],
+    [
+      137.0,
+      167.0
+    ]
+  ],
+  "minimum_height_m": 1.7,
+  "maximum_height_m": 2.2,
+  "near_ground_connection_height_m": 0.65,
+  "connectivity_voxel_m": 0.8,
+  "minimum_grounded_red_distance_m": 2.0,
+  "canopy_projection_clearance_m": 1.5,
+  "protected_high_return_height_m": 2.5,
+  "road_footprint": "outputs_road_height_clean/road_footprint_mask.npy",
+  "instruction": "Only above accepted ROAD; no outside-road deletion; protect trees and tree-height returns."
+}

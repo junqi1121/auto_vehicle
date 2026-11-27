@@ -1,0 +1,10 @@
+# Private Python 3.8 runtime only; never install into system Python or YOLO.
+numpy==1.24.4
+scipy==1.10.1
+filterpy==1.4.5
+matplotlib==3.7.5
+PyYAML==6.0.2
+rospkg==1.6.0
+catkin-pkg==1.0.0
+python-dateutil==2.9.0.post0
+packaging==24.2

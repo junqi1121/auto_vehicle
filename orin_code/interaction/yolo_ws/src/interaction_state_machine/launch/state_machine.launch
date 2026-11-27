@@ -1,0 +1,15 @@
+<launch>
+  <arg name="start_station_handling" default="true" />
+  <arg name="start_speed_limit" default="true" />
+  <arg name="station_config"
+       default="$(find interaction_state_machine)/config/stations.yaml" />
+
+  <node pkg="interaction_state_machine" type="state_machine_node.py"
+        name="interaction_state_machine" output="screen" />
+  <node if="$(arg start_speed_limit)" pkg="interaction_state_machine"
+        type="speed_limit.py" name="speed_limit" output="screen" />
+  <node if="$(arg start_station_handling)" pkg="interaction_state_machine"
+        type="station_handling.py" name="station_handling" output="screen">
+    <rosparam command="load" file="$(arg station_config)" />
+  </node>
+</launch>

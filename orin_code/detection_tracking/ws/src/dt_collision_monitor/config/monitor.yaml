@@ -1,0 +1,54 @@
+# Warning producer; the existing collision checker can consume /dt/collision_state.
+tracks_topic: /dt/tracks
+predictions_topic: /dt/predictions
+tracker_status_topic: /dt/tracks/status
+path_topic: /path_tracker/planning/active_path
+odom_topic: /odom
+evaluation_frame: odom
+rear_frame: base_link
+front_frame: front_link
+odom_child_frame: base_link
+frequency_hz: 5.0
+horizon_sec: 5.0
+# Signed warning states: 3 <=2s; 2 >2..3.5s; 1 >3.5..5s.
+stop_ttc_sec: 2.0
+slow_ttc_sec: 3.5
+minimum_horizon_sec: 0.2
+# These monitor-only health limits do not reconfigure detection/tracking.
+# Acquisition age is reported, not rejected; forecast timestamps are authoritative.
+input_timeout_sec: 1.0
+path_timeout_sec: 1.0
+odom_timeout_sec: 1.0
+future_tolerance_sec: 0.15
+tf_timeout_sec: 0.02
+max_tf_age_sec: 0.5
+tf_jump_translation_m: 2.0
+tf_jump_yaw_rad: 0.35
+max_speed_mps: 10.0
+reverse_tolerance_mps: 0.05
+max_lateral_speed_mps: 0.5
+max_tracks: 128
+max_prediction_points: 128
+cache_size: 8
+max_evaluation_ms: 150.0
+obstacle_margin_m: 0.2
+# Nominal-trajectory diagnostic, not a probabilistic collision guarantee.
+# Radius = half box XY diagonal + obstacle_margin_m. Sigma is reported only.
+geometry:
+  vehicle_length_m: 3.35
+  vehicle_width_m: 1.35
+  wheelbase_m: 2.9
+  front_margin_m: 0.4
+  back_margin_m: 0.0
+  side_margin_m: 0.05
+  axle_tolerance_m: 0.15
+  sample_dt_sec: 0.1
+  max_spatial_step_m: 0.1
+  max_path_points: 2000
+  max_samples: 4096
+  max_motion_steps: 12000
+  max_path_join_distance_m: 2.0
+  max_path_join_heading_rad: 0.8
+  path_join_lookahead_m: 0.5
+  max_ego_heading_step_rad: 0.2
+  max_speed_mps: 30.0

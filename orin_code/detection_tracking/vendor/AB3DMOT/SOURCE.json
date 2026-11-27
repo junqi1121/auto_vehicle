@@ -1,0 +1,82 @@
+{
+  "repository": "https://github.com/xinshuoweng/AB3DMOT",
+  "commit": "61f3bd72574093e367916c757b4747ca445f978c",
+  "commit_url": "https://github.com/xinshuoweng/AB3DMOT/commit/61f3bd72574093e367916c757b4747ca445f978c",
+  "scope": "Partial reference snapshot for source review; not a complete checkout or standalone installed research repository. No upstream dependency installation performed.",
+  "acquisition": "Connected GitHub fetch_file tool, explicit commit, base64 contents",
+  "runtime": "The adapted implementation is ws/src/dt_tracking. This snapshot is not added to PYTHONPATH.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "git_blob_sha1": "13ba449603667ad16600a2477c4f4ad2e5bae170",
+      "sha256": "a2223e4291d70d933031ca1fd87e5ba57bef47d8134a41a9d4b84f5c57cb8f5d",
+      "bytes": 6999,
+      "url": "https://github.com/xinshuoweng/AB3DMOT/blob/61f3bd72574093e367916c757b4747ca445f978c/LICENSE",
+      "raw_url": "https://raw.githubusercontent.com/xinshuoweng/AB3DMOT/61f3bd72574093e367916c757b4747ca445f978c/LICENSE"
+    },
+    {
+      "path": "README.md",
+      "git_blob_sha1": "c670367c2fcd752a609114fd691622f95dde6ee8",
+      "sha256": "ab56a0bf20174cf8d6df955bf81250bb0bf9889d7c81a4719b91cd6ea5a1d10e",
+      "bytes": 5083,
+      "url": "https://github.com/xinshuoweng/AB3DMOT/blob/61f3bd72574093e367916c757b4747ca445f978c/README.md",
+      "raw_url": "https://raw.githubusercontent.com/xinshuoweng/AB3DMOT/61f3bd72574093e367916c757b4747ca445f978c/README.md"
+    },
+    {
+      "path": "requirements.txt",
+      "git_blob_sha1": "e04565268973be02a59074f73cce8f7c697901fb",
+      "sha256": "c83d93798c5cdae684fe7a42297be3660a1da6f1b52b17cb622e2fd20ef9a529",
+      "bytes": 179,
+      "url": "https://github.com/xinshuoweng/AB3DMOT/blob/61f3bd72574093e367916c757b4747ca445f978c/requirements.txt",
+      "raw_url": "https://raw.githubusercontent.com/xinshuoweng/AB3DMOT/61f3bd72574093e367916c757b4747ca445f978c/requirements.txt"
+    },
+    {
+      "path": "AB3DMOT_libs/model.py",
+      "git_blob_sha1": "bcc7ca8800c59df722fb7166020f6b76a0434b43",
+      "sha256": "7ba1942f5e2c0c2bfb0c071fb32fcc828781d57a59ddf11865947aca71f0b572",
+      "bytes": 19464,
+      "url": "https://github.com/xinshuoweng/AB3DMOT/blob/61f3bd72574093e367916c757b4747ca445f978c/AB3DMOT_libs/model.py",
+      "raw_url": "https://raw.githubusercontent.com/xinshuoweng/AB3DMOT/61f3bd72574093e367916c757b4747ca445f978c/AB3DMOT_libs/model.py"
+    },
+    {
+      "path": "AB3DMOT_libs/kalman_filter.py",
+      "git_blob_sha1": "ec39a73f3161238f65035a45f38ecc1e2a9c1068",
+      "sha256": "ee588ae9ab7e43b8da4e35b20bf7532ba98852895e258f6ba711dda07194caef",
+      "bytes": 2597,
+      "url": "https://github.com/xinshuoweng/AB3DMOT/blob/61f3bd72574093e367916c757b4747ca445f978c/AB3DMOT_libs/kalman_filter.py",
+      "raw_url": "https://raw.githubusercontent.com/xinshuoweng/AB3DMOT/61f3bd72574093e367916c757b4747ca445f978c/AB3DMOT_libs/kalman_filter.py"
+    },
+    {
+      "path": "AB3DMOT_libs/matching.py",
+      "git_blob_sha1": "a48f179f1f762ea22f5e6eba0194d774f4bc4216",
+      "sha256": "e31a33b19f314e7e69cd9ee2550f4f0afbb13b71445083c539fdb84bbe8da60b",
+      "bytes": 4297,
+      "url": "https://github.com/xinshuoweng/AB3DMOT/blob/61f3bd72574093e367916c757b4747ca445f978c/AB3DMOT_libs/matching.py",
+      "raw_url": "https://raw.githubusercontent.com/xinshuoweng/AB3DMOT/61f3bd72574093e367916c757b4747ca445f978c/AB3DMOT_libs/matching.py"
+    },
+    {
+      "path": "AB3DMOT_libs/box.py",
+      "git_blob_sha1": "b8f36ddd89af03df3e57750ed1f756816bc3d817",
+      "sha256": "0c7a9d2f16743b912d7024e3756c7b847a21bcae4f7ac086afa0a09bc2ac7268",
+      "bytes": 3865,
+      "url": "https://github.com/xinshuoweng/AB3DMOT/blob/61f3bd72574093e367916c757b4747ca445f978c/AB3DMOT_libs/box.py",
+      "raw_url": "https://raw.githubusercontent.com/xinshuoweng/AB3DMOT/61f3bd72574093e367916c757b4747ca445f978c/AB3DMOT_libs/box.py"
+    },
+    {
+      "path": "AB3DMOT_libs/dist_metrics.py",
+      "git_blob_sha1": "1fe301a5aa7b6f9c2e8fff50ec1549e051c530cc",
+      "sha256": "81a05a9a234f8801c311062e34d1f480547b5c7f9c70da4f4e6b0ef9839a932b",
+      "bytes": 6751,
+      "url": "https://github.com/xinshuoweng/AB3DMOT/blob/61f3bd72574093e367916c757b4747ca445f978c/AB3DMOT_libs/dist_metrics.py",
+      "raw_url": "https://raw.githubusercontent.com/xinshuoweng/AB3DMOT/61f3bd72574093e367916c757b4747ca445f978c/AB3DMOT_libs/dist_metrics.py"
+    },
+    {
+      "path": "AB3DMOT_libs/kitti_oxts.py",
+      "git_blob_sha1": "68267c9546ed117c7fbf2eff7d2e9d31e3acea09",
+      "sha256": "1165ec524c593f20d916dd3a46096db0d58bfd5e333249bd602d51635a1f0867",
+      "bytes": 6906,
+      "url": "https://github.com/xinshuoweng/AB3DMOT/blob/61f3bd72574093e367916c757b4747ca445f978c/AB3DMOT_libs/kitti_oxts.py",
+      "raw_url": "https://raw.githubusercontent.com/xinshuoweng/AB3DMOT/61f3bd72574093e367916c757b4747ca445f978c/AB3DMOT_libs/kitti_oxts.py"
+    }
+  ]
+}

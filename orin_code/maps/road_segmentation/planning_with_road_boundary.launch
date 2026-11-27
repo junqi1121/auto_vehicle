@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- Run INSTEAD OF 5_planning.bash, never alongside a duplicate planning stack.
+       Original stack files remain untouched. Keep front-link near-ego skip = 5 m. -->
+  <arg name="rollout_preview" default="true"/>
+  <arg name="start_patchwork" default="true"/>
+  <arg name="replan_manager" default="true"/>
+  <arg name="grid_rviz" default="false"/>
+  <arg name="boundary_file" default="$(dirname)/outputs_traversable_area/area_boundary_segments.json"/>
+  <arg name="boundary_pcd" default="$(dirname)/outputs_traversable_area/Road_Boundary.pcd"/>
+  <arg name="enable_inferred" default="true"/>
+  <arg name="boundary_margin_m" default="0.0"/>
+  <arg name="publish_boundary_cloud" default="true"/>
+  <include file="/home/paper/launch/5_planning.launch">
+    <arg name="rollout_preview" value="$(arg rollout_preview)"/>
+    <arg name="rollout_obstacle_grid" value="true"/>
+    <arg name="obstacle_source" value="grid"/>
+    <arg name="start_patchwork" value="$(arg start_patchwork)"/>
+    <arg name="replan_manager" value="$(arg replan_manager)"/>
+    <arg name="grid_rviz" value="$(arg grid_rviz)"/>
+  </include>
+  <include file="$(dirname)/road_boundary_overlay.launch">
+    <arg name="boundary_file" value="$(arg boundary_file)"/>
+    <arg name="boundary_pcd" value="$(arg boundary_pcd)"/>
+    <arg name="enable_inferred" value="$(arg enable_inferred)"/>
+    <arg name="boundary_margin_m" value="$(arg boundary_margin_m)"/>
+    <arg name="publish_boundary_cloud" value="$(arg publish_boundary_cloud)"/>
+  </include>
+  <!-- Consumer-only startup parameter overrides; no global topic remaps.
+       The original perception producer continues publishing /local_obstacles/grid. -->
+  <param name="/collision_detector/obstacle_grid_topic" value="/local_obstacles_with_curbs/grid"/>
+  <param name="/collision_detector/obstacle_grid_valid_topic" value="/local_obstacles_with_curbs/valid"/>
+  <param name="/rollout_replanner/obstacle_grid_topic" value="/local_obstacles_with_curbs/grid"/>
+  <param name="/rollout_replanner/obstacle_grid_valid_topic" value="/local_obstacles_with_curbs/valid"/>
+</launch>

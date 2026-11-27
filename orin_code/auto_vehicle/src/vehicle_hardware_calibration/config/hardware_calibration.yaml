@@ -1,0 +1,5 @@
+# Added to every selected joystick/autonomous steering command before rosserial.
+# Positive increases the outgoing angular.z; negative decreases it.
+# Units: degrees. Valid range: -10.0 to 10.0.
+# Set the calibrated value here to preserve it across launch restarts.
+steering_offset_deg: 0.0

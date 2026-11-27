@@ -1,0 +1,142 @@
+THROTTLE CALIBRATION REVIEW — 22 OCTOBER 2026
+
+Recommendation: use a measured, nonlinear cruising-throttle lookup plus a small
+feedback correction. Ramp normal speed requests and traction output, and keep
+braking/stop overrides separate. No controller, launch or vehicle parameters
+were changed in this review.
+
+SOURCE AND METHOD
+Six sessions, seven fixed-throttle holds, recorded 20:15:57–20:23:57 under
+/home/paper/interaction/yolo_ws/data/throttle_calibration/. All recordings closed
+without a reported error. Read bags offline without ROS initialization, replay,
+private masters or vehicle tests. /odom messages were used once per header stamp
+rather than counting the repeated 20 Hz CSV feedback as independent samples.
+For 10–60%, quote the last five seconds of each hold. Reported standard deviation
+is variation within that single hold, not confidence across repeated trials.
+80% is listed separately because only its final roughly two seconds are near a
+plateau. There is one hold per percentage and no grade/load/battery notes.
+
+MAIN OBSERVATIONS
+10% produces genuine creep, approximately 0.20 m/s, with about 3.35 m travelled
+while throttle is held. CAN reports zero throughout that hold. Do not assume
+that a zero CAN speed means stationary. Values below 10% and the exact breakaway
+threshold are unmeasured; 0–10% must not be invented as a validated straight line.
+
+20–60% settles at about 1.30, 2.22, 2.79, 3.23 and 3.64 m/s. Final-window speed
+standard deviations are 0.02–0.07 m/s and slopes are near zero, suggesting that
+constant throttle already produces quite smooth cruising under these conditions.
+The curve is nonlinear: an extra ten percentage points gives about 1.11 m/s from
+10 to 20%, but only 0.40 m/s from 50 to 60%. One global proportional conversion
+will not describe it well. This is a measured equilibrium map, not a torque law.
+
+80% reaches about 4.16 m/s at the end. The final five-second average, 4.02 m/s,
+still contains acceleration (slope +0.127 m/s²). Exclude it from the initial
+feedforward map. Its terminal plateau is short and does not establish maximum
+vehicle speed. The usable 10–60% data already brackets the 3.5 m/s operating goal.
+
+20–60% takes about 1.3–1.5 s to first sustain reported speed above 0.05 m/s, and
+5.7–10.2 s to reach 90% of the terminal speed. The mid-speed ramp slope increases
+only from roughly 0.21 to 0.29 m/s² as throttle goes from 20 to 60%. More throttle
+raises terminal speed much more than it increases this portion of acceleration.
+The observed delays include actuator dynamics, brake release and sensing; they
+are not isolated actuator delays. Do not fit an aggressive acceleration boost
+or a single linear motor model from these rest-to-cruise holds.
+
+FEEDBACK AND RELEASE
+/odom arrives at about 10 Hz, with median header age 0.135–0.140 s at receipt.
+Its roughly 50 Hz control loop therefore reuses measurements. Keep /odom as
+feedback initially; these records do not justify changing to integer CAN speed.
+CAN messages arrive regularly at about 11 Hz, but speed is quantized in 1 km/h
+(0.278 m/s) increments. This run shows useful coarse telemetry, not a smooth
+low-speed control signal. Separately differentiated /Odometry poses broadly
+agree on cruise speed; both pose-based estimates share the LiDAR sensor and are
+not independent physical measurements. Use CAN as a coarse independent check.
+
+The 30–80% sessions command manual braking shortly after RB release, including
+-100% requests. Their stop traces are not pure coasting or calibrated brake
+responses. The 20% release has a useful zero-throttle coast, but it alone cannot
+identify a general brake map or downhill stopping performance.
+
+INCORPORATION PROPOSAL
+1. Introduce a piecewise-linear inverse table: desired cruise speed -> final
+   throttle percentage. Approximate starting values: 1.75 m/s -> 24.9%,
+   2.00 -> 27.6%, 3.00 -> 44.8%, 3.40 -> 54.1%, 3.50 -> 56.6%. Use interpolation
+   only within measured coverage, with a distinct zero-speed/stop branch.
+
+2. Make final positive throttle percentages consistent through the autonomous
+   path. The tracker currently applies tanh(gain=2.5), and hl_ctrl_mux applies
+   it again. Simply publishing 25% at the tracker currently becomes about 56.2%
+   after the mux. Remove or explicitly invert these mappings for the traction
+   branch before adding this map. Preserve steering calibration and the final
+   /cmd_ll_ctrl topic. Keep the brake branch separately specified and preserve
+   emergency braking overrides; no brake calibration is inferred here.
+
+3. Use u_traction = clamp(lookup(v_reference) + Kp*(v_reference-v_measured)
+   + integral_trim, 0, 100), with output in percentage points. The lookup supplies
+   cruising effort; feedback corrects small route/load errors. Start D=0 and
+   small P only. An illustrative vehicle-trial starting point in THESE NEW UNITS
+   is Kp=8 percentage points/(m/s), Ki=0, Kd=0. Once measured on the vehicle,
+   consider Ki=0.3 percentage points/(m/s*s), with integral trim limited to ±5
+   percentage points and total cruise correction initially bounded to ±10 points.
+   These are engineering trial suggestions, not an identified optimal PID; do
+   not copy these values into the existing normalized PID unchanged.
+
+4. Shape the normal reference rather than asking the integral to accelerate the
+   vehicle. Candidate limits for an initial vehicle trial: reference rise
+   0.20 m/s², ordinary reduction 0.30 m/s²; optionally round acceleration changes
+   with a jerk limit around 0.3 m/s³. Also start with a traction-increase limit
+   around 5 percentage points/s. At 20 Hz that is 0.25 percentage points per tick.
+   These limits are proposals, not verified achievable braking guarantees.
+   Any lower collision/station limit must immediately cut incompatible positive
+   drive, and stop/emergency braking bypasses all comfort ramps. Reference
+   shaping must never delay the existing stop response or raise the hard limit.
+
+5. Avoid destroying the cruising bias at every ordinary overspeed crossing.
+   Current code clears positive integral and abruptly suppresses drive when
+   overspeed protection enters; the earlier D=0 analysis linked this to a large
+   drive-to-brake drop. With feedforward, modest negative error should trim down
+   positive throttle smoothly. Prevent small noise from repeatedly switching
+   traction/brake. Retain a bounded correction through ordinary cruise and
+   unwind/freeze it consistently with the ACTUAL final limited output. Reset
+   on stop/mode changes and suppress BOTH feedforward and feedback on a stop.
+   Do not restore old accumulated drive after an override ends.
+
+6. Retain diagnostics in final command units: raw/capped/shaped reference,
+   /odom age, base throttle, P/I contributions, limited traction, brake request,
+   actual /cmd_ll_ctrl and override reason. The two existing tanh stages amplify
+   small PID changes, so tuning gain values before resolving this unit mismatch
+   would obscure the measured map again.
+
+WHAT TO RECORD NEXT
+First validate the map around the actual goals (roughly 25, 28 and 57%) with
+repeated holds in both directions, noting load and battery state. Existing
+recordings bracket these values but do not measure them directly. For dynamics,
+use small throttle steps while already moving around the normal cruise points;
+this separates local response from the long rest/brake-release transient. For
+braking, collect distinct, labelled coast and moderate-brake responses. These
+additional data can support a later acceleration term; do not guess a kA now.
+No additional vehicle trial was performed for this report.
+
+WHY THIS SHOULD HELP
+At steady 3.5 m/s the base table would provide about 57% without waiting for an
+integrator to build it up. A small error then changes throttle by only a few
+percentage points. A reference ramp avoids the initial large error, and stable
+bias/override handling removes repeated large drive/brake transitions. The
+expected benefit is less hunting and less jerk; closed-loop improvement still
+requires the user's vehicle verification.
+
+FILES
+hold_summary.csv: unique-message per-hold metrics and both terminal windows.
+feedforward_candidate.yaml: review-only measured table, not loaded by any node.
+feedforward_examples.csv: interpolated examples, not separately measured points.
+data_quality.csv / bag_inventory.json: timing and received-topic evidence.
+odometry.csv, poses.csv, commands.csv, scalars.csv: offline extracted messages.
+analyze_recordings.py / write_report.py: reproducible offline analysis.
+
+PRIMARY REFERENCES FOR THE PROPOSED CONTROL STRUCTURE
+WPILib, Combining Feedforward and PID Control:
+https://docs.wpilib.org/en/stable/docs/software/advanced-controls/controllers/combining-feedforward-feedback.html
+WPILib, Slew Rate Limiter:
+https://docs.wpilib.org/en/stable/docs/software/advanced-controls/filters/slew-rate-limiter.html
+ROS control_toolbox, PID anti-windup strategies (conceptual reference, not a ROS migration):
+https://control.ros.org/rolling/doc/api/classcontrol__toolbox_1_1Pid.html

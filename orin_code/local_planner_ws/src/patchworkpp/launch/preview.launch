@@ -1,0 +1,26 @@
+<launch>
+  <arg name="use_merged" default="false"/>
+  <arg name="max_rate" default="10.0"/>
+  <arg name="merged_topic" default="/merged_points"/>
+  <arg name="input_ground_z" default=""/>
+  <arg name="start_helios" default="true"/>
+  <arg name="start_e1" default="true"/>
+  <arg name="helios_topic" default="/helios_points"/>
+  <arg name="e1_topic" default="/e1_points"/>
+  <arg name="helios_height" default="2.11"/>
+  <arg name="e1_height" default="0.715"/>
+  <include if="$(arg use_merged)" file="$(find patchworkpp)/launch/merged.launch">
+    <arg name="merged_topic" value="$(arg merged_topic)"/>
+    <arg name="max_rate" value="$(arg max_rate)"/>
+    <arg name="input_ground_z" value="$(arg input_ground_z)"/>
+  </include>
+  <include unless="$(arg use_merged)" file="$(find patchworkpp)/launch/dual_lidar.launch">
+    <arg name="start_helios" value="$(arg start_helios)"/>
+    <arg name="start_e1" value="$(arg start_e1)"/>
+    <arg name="max_rate" value="$(arg max_rate)"/>
+    <arg name="helios_topic" value="$(arg helios_topic)"/>
+    <arg name="e1_topic" value="$(arg e1_topic)"/>
+    <arg name="helios_height" value="$(arg helios_height)"/>
+    <arg name="e1_height" value="$(arg e1_height)"/>
+  </include>
+</launch>

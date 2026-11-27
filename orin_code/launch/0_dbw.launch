@@ -7,6 +7,9 @@
   
   <include file="$(find agv)/launch/joystick.launch"/>                                         <!-- joystick control -->
   
+  <!-- Shared joystick/autonomous steering calibration, immediately before serial output. -->
+  <include file="$(find vehicle_hardware_calibration)/launch/steering_calibration.launch"/>
+
   <!-- Arduino Serial Node -->
   <node name="arduino_serial" pkg="rosserial_python" type="serial_node.py" output="screen">
     <param name="port" value="/dev/ttyACM0"/>
@@ -15,5 +18,4 @@
 
   <include file="$(find can_speed)/launch/can_speed.launch"/>                                  <!-- can speed feedback -->
   
-  <include file="/home/paper/launch/tf.launch"/>             <!-- tf -->
 </launch>

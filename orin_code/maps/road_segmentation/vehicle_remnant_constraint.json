@@ -1,0 +1,28 @@
+{
+  "scope_xy": [
+    [
+      -59.0,
+      -54.5
+    ],
+    [
+      121.5,
+      128.0
+    ]
+  ],
+  "component_min_height_m": 0.2,
+  "component_max_height_m": 1.85,
+  "delete_min_height_m": 0.25,
+  "connection_radius_m": 0.4,
+  "seed_xyz": [
+    -57.0,
+    123.3,
+    0.6
+  ],
+  "maximum_seed_distance_m": 0.5,
+  "user_location_xy": [
+    -62.0,
+    145.0
+  ],
+  "user_location_radius_m": 50.0,
+  "intent": "Only confirmed vehicle remnant. Protect nearby tree trunks, curb and all unrelated points."
+}

@@ -14,6 +14,9 @@
   <depend>roscpp</depend>
   <depend>std_msgs</depend>
   <depend>geometry_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>karcher_local_planner</depend>
+  <depend>dynamic_reconfigure</depend>
 
   <export/>
 </package>

@@ -1,0 +1,10 @@
+<launch>
+  <arg name="calibration_config"
+       default="$(find vehicle_hardware_calibration)/config/hardware_calibration.yaml" />
+  <node pkg="vehicle_hardware_calibration" type="steering_calibration_node.py"
+        name="hardware_calibration" output="screen" required="true">
+    <rosparam command="load" file="$(arg calibration_config)" />
+    <param name="input_topic" value="/cmd_ll_ctrl_raw" />
+    <param name="output_topic" value="/cmd_ll_ctrl" />
+  </node>
+</launch>

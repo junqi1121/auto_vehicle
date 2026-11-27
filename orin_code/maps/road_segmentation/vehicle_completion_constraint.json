@@ -1,0 +1,225 @@
+{
+  "coordinate_origin_xy": [
+    -56,
+    125
+  ],
+  "road_design": [
+    "1",
+    "x+56",
+    "y-125",
+    "(x+56)^2",
+    "(x+56)*(y-125)",
+    "(y-125)^2"
+  ],
+  "road_coefficients": [
+    -0.25356677018876944,
+    -0.0025088321761236113,
+    0.01836981042082981,
+    -0.002486705113495189,
+    0.00035225879879830543,
+    0.00048368960490933967
+  ],
+  "road_fit_points": 2216,
+  "road_inlier_points": 2175,
+  "road_residual_abs_quantile": [
+    0.008379622738140594,
+    0.02186425415752792,
+    0.026446984034079146,
+    0.04650040921604422
+  ],
+  "curb_x_model": "intercept + slope*(y-125)",
+  "curb_coefficients": [
+    -57.4768846153847,
+    0.04398717948716941
+  ],
+  "curb_witnesses": [
+    {
+      "y": 118,
+      "x": -57.77000000000005,
+      "step": 0.07110943428301819,
+      "n_inside": 7,
+      "n_outside": 9,
+      "n_riser": 21,
+      "road_offset": -0.013373445006469697,
+      "platform_offset": 0.057735989276548494
+    },
+    {
+      "y": 119,
+      "x": -57.760000000000055,
+      "step": 0.08151991229163144,
+      "n_inside": 8,
+      "n_outside": 7,
+      "n_riser": 15,
+      "road_offset": -0.00777110747829704,
+      "platform_offset": 0.0737488048133344
+    },
+    {
+      "y": 120,
+      "x": -57.760000000000055,
+      "step": 0.0725764066329112,
+      "n_inside": 5,
+      "n_outside": 8,
+      "n_riser": 6,
+      "road_offset": -0.011048117292853488,
+      "platform_offset": 0.06152828934005772
+    },
+    {
+      "y": 121,
+      "x": -57.59000000000009,
+      "step": 0.09202654914823633,
+      "n_inside": 3,
+      "n_outside": 12,
+      "n_riser": 2,
+      "road_offset": -0.017391221434427895,
+      "platform_offset": 0.07463532771380843
+    },
+    {
+      "y": 128,
+      "x": -57.38000000000013,
+      "step": 0.14824005041179916,
+      "n_inside": 18,
+      "n_outside": 10,
+      "n_riser": 10,
+      "road_offset": -0.0007099951663436799,
+      "platform_offset": 0.14753005524545548
+    },
+    {
+      "y": 129,
+      "x": -57.24000000000016,
+      "step": 0.1551988554388592,
+      "n_inside": 6,
+      "n_outside": 22,
+      "n_riser": 11,
+      "road_offset": 0.0010898294212008386,
+      "platform_offset": 0.15628868486006003
+    },
+    {
+      "y": 130,
+      "x": -57.22000000000016,
+      "step": 0.13992431055502108,
+      "n_inside": 7,
+      "n_outside": 12,
+      "n_riser": 5,
+      "road_offset": 0.0003033719793996692,
+      "platform_offset": 0.14022768253442075
+    },
+    {
+      "y": 131,
+      "x": -57.22000000000016,
+      "step": 0.13841908828705132,
+      "n_inside": 5,
+      "n_outside": 27,
+      "n_riser": 12,
+      "road_offset": 0.0012204820458822097,
+      "platform_offset": 0.13963957033293353
+    },
+    {
+      "y": 132,
+      "x": -57.22000000000016,
+      "step": 0.13946858845946658,
+      "n_inside": 8,
+      "n_outside": 14,
+      "n_riser": 10,
+      "road_offset": -0.007935992899110782,
+      "platform_offset": 0.1315325955603558
+    }
+  ],
+  "curb_fit_abs_residual": [
+    0.014794871794833853,
+    0.019192307692343036,
+    0.06317948717951083,
+    0.06283333333328756,
+    0.03507692307694299,
+    0.060935897435861364,
+    0.03694871794868959,
+    0.007038461538478202,
+    0.0510256410256531
+  ],
+  "curb_top_height_model": "intercept + slope*(y-125), above fitted road",
+  "curb_top_height_coefficients": [
+    0.14196740344650402,
+    0.0028422316745030864
+  ],
+  "curb_top_witnesses_y_height_count": [
+    [
+      118,
+      0.12975564731647699,
+      23
+    ],
+    [
+      119,
+      0.13342217496768882,
+      21
+    ],
+    [
+      120,
+      0.10199124718309449,
+      9
+    ],
+    [
+      121,
+      0.1350651322362494,
+      9
+    ],
+    [
+      128,
+      0.16158753964310238,
+      26
+    ],
+    [
+      129,
+      0.15333145934844333,
+      23
+    ],
+    [
+      130,
+      0.15628171627125162,
+      14
+    ],
+    [
+      131,
+      0.15632187794274935,
+      33
+    ],
+    [
+      132,
+      0.15847653113298923,
+      35
+    ]
+  ],
+  "curb_top_width_note": "0.10 m inferred cap width; vertical riser placement and height measured, cap width only approximate because sparse cross sections.",
+  "sidewalk_coefficients": [
+    -0.5313623915283111,
+    -0.4501335186646234,
+    0.028188242463524808,
+    -0.11572788858066858,
+    0.0012358295850776213,
+    -0.0005046259029007085
+  ],
+  "sidewalk_fit_points": 180,
+  "recommended_repair_y": [
+    121.8,
+    127.6
+  ],
+  "vehicle_occlusion_y": [
+    122.3,
+    127.2
+  ],
+  "curb_width_estimate_m": 0.1,
+  "note": "Inferred curb under vehicle is continuation from actual before/after stair-step; original source remains unchanged. Road east of curb, raised sidewalk west. Median step from witnesses.",
+  "repair_y": [
+    121.8,
+    127.6
+  ],
+  "repair_east_x": -55.0,
+  "road_curb_inset_m": 0.08,
+  "ground_tolerance_m": 0.045,
+  "object_min_height_m": 0.075,
+  "object_max_height_m": 1.85,
+  "curb_uncertainty_distance_m": 0.17,
+  "curb_uncertainty_height_margin_m": 0.035,
+  "road_grid_m": 0.1,
+  "road_measured_clearance_m": 0.11,
+  "curb_along_grid_m": 0.08,
+  "curb_measured_clearance_m": 0.055
+}

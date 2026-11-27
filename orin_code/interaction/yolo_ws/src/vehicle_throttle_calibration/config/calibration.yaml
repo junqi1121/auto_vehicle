@@ -1,0 +1,13 @@
+# Percent sent to the Arduino, bypassing the tracker and both PC tanh mappings.
+throttle_percent: 10.0
+publish_rate_hz: 20.0
+rb_button: 5
+steering_axis: 0
+steering_scale_deg: 45.0
+brake_axis: 2
+brake_deadzone_percent: 0.05
+joy_timeout_seconds: 0.5
+joy_topic: /joy
+output_topic: /cmd_ll_ctrl_raw
+final_topic: /cmd_ll_ctrl
+speed_topic: /odom

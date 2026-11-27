@@ -1,14 +1,15 @@
 <launch>
+  <include file="/home/paper/launch/tf.launch"/>             <!-- tf -->
   <include file="/home/paper/sensor_ws/src/fdilink_ahrs/launch/ahrs_data.launch"/>            <!-- imu -->
   <include file="/home/paper/sensor_ws/src/rslidar_sdk/launch/start_helios.launch"/>          <!-- helios -->
   <include file="/home/paper/sensor_ws/src/rslidar_sdk/launch/start_e1.launch"/>              <!-- e1 -->
   <include file="/home/paper/sensor_ws/src/OrbbecSDK_ROS1/launch/gemini_330_series.launch"/>  <!-- orbbec -->
-  <include file="$(find realsense2_camera)/launch/rs_camera.launch"/>                         <!-- realsense -->
+  <!--include file="$(find realsense2_camera)/launch/rs_camera.launch"/-->                         <!-- realsense -->
   <include file="$(find wheeltec_gps_driver)/launch/nmea_gps_path_dualrtk.launch"/>           <!-- rtk -->
   <include file="$(find rs_to_velodyne)/launch/velodyne.launch"/>  <!--rs to velodyne-->
-  <node pkg="usb_cam" type="usb_cam_node" name="reverse_camera">
+  <!--node pkg="usb_cam" type="usb_cam_node" name="reverse_camera">
     <param name="video_device" value="/dev/video0"/>
     <param name="image_width" value="1280"/>
     <param name="image_height" value="720"/>
-  </node>
+  </node-->
 </launch>

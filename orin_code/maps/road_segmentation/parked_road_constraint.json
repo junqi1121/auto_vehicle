@@ -1,0 +1,23 @@
+{
+  "left_x_from_y": [
+    0.04285800482132256,
+    -145.22723437733487
+  ],
+  "right_x_from_y": [
+    0.041841463811793114,
+    -138.97818013150538
+  ],
+  "y_range": [
+    -53.0,
+    -8.0
+  ],
+  "curb_inset_m": 0.15,
+  "ground_tolerance_m": 0.055,
+  "inference_grid_m": 0.2,
+  "inference_measured_distance_m": 0.22,
+  "inferred_color_rgb": [
+    0,
+    255,
+    255
+  ]
+}

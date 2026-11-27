@@ -13,8 +13,13 @@ find_package(catkin REQUIRED COMPONENTS
   std_msgs
   geometry_msgs
   nav_msgs
+  sensor_msgs
   message_generation
   tf
+  tf2_ros
+  tf2_geometry_msgs
+  visualization_msgs
+  jsk_recognition_msgs
   #obstacle_detector
   autoware_msgs
 )
@@ -57,6 +62,10 @@ add_message_files(
   FILES
   Waypoint.msg
   WaypointArray.msg
+  RouteState.msg
+  CollisionStatus.msg
+  ObstacleGridLayers.msg
+  TrackerCommand.msg
 )
 
 ## Generate services in the 'srv' folder
@@ -74,9 +83,13 @@ add_message_files(
 # )
 
 ## Generate added messages and services with any dependencies listed here
+add_service_files(FILES ValidatePath.srv)
+
 generate_messages(
   DEPENDENCIES
   std_msgs
+  nav_msgs
+  geometry_msgs
 )
 
 ################################################
@@ -111,7 +124,7 @@ generate_messages(
 catkin_package(
   INCLUDE_DIRS include
 #  LIBRARIES karcher_local_planner
-  CATKIN_DEPENDS message_runtime std_msgs
+  CATKIN_DEPENDS message_runtime std_msgs nav_msgs
 #  DEPENDS system_lib
 )
 
@@ -123,6 +136,7 @@ catkin_package(
 ## Your package locations should be listed before other locations
 include_directories(
   include
+  ${CATKIN_DEVEL_PREFIX}/include
   ${catkin_INCLUDE_DIRS}
 )
 
@@ -144,8 +158,45 @@ add_executable(karcher_local_planner src/karcher_local_planner_node.cpp)
 target_link_libraries(karcher_local_planner ${catkin_LIBRARIES} helpers)
 add_dependencies(karcher_local_planner ${catkin_EXPORTED_TARGETS} helpers karcher_local_planner_generate_messages_cpp)
 
-add_executable(collision_detector src/collision_detector.cpp)
+# Isolated visualization-only rollout planner. No command output.
+add_executable(rollout_replanner src/rollout_replanner.cpp)
+set_target_properties(rollout_replanner PROPERTIES CXX_STANDARD 14 CXX_STANDARD_REQUIRED YES)
+target_compile_options(rollout_replanner PRIVATE -Wall -Wextra)
+target_link_libraries(rollout_replanner ${catkin_LIBRARIES})
+add_dependencies(rollout_replanner ${catkin_EXPORTED_TARGETS} karcher_local_planner_generate_messages_cpp)
+install(TARGETS rollout_replanner RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
+install(FILES launch/rollout_preview.launch DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/launch)
+install(FILES config/rollout_preview.yaml DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/config)
+
+add_executable(replan_manager src/replan_manager.cpp)
+set_target_properties(replan_manager PROPERTIES CXX_STANDARD 14 CXX_STANDARD_REQUIRED YES)
+target_compile_options(replan_manager PRIVATE -Wall -Wextra)
+target_link_libraries(replan_manager ${catkin_LIBRARIES})
+add_dependencies(replan_manager ${catkin_EXPORTED_TARGETS} karcher_local_planner_generate_messages_cpp)
+install(TARGETS replan_manager RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
+install(FILES config/replan_manager.yaml DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/config)
+install(FILES srv/ValidatePath.srv DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/srv)
+install(FILES include/karcher_local_planner/rollout_geometry.hpp DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION})
+install(FILES include/karcher_local_planner/early_rejoin.hpp DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION})
+install(FILES include/karcher_local_planner/replan_execution.hpp DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION})
+
+add_executable(nonground_obstacle_grid src/nonground_obstacle_grid.cpp)
+set_target_properties(nonground_obstacle_grid PROPERTIES CXX_STANDARD 14 CXX_STANDARD_REQUIRED YES)
+target_compile_options(nonground_obstacle_grid PRIVATE -Wall -Wextra)
+target_link_libraries(nonground_obstacle_grid ${catkin_LIBRARIES})
+add_dependencies(nonground_obstacle_grid ${catkin_EXPORTED_TARGETS} karcher_local_planner_generate_messages_cpp)
+install(TARGETS nonground_obstacle_grid RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
+install(PROGRAMS scripts/patchwork_merged_preview.bash scripts/patchwork_classified_merger.bash
+        DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
+install(FILES config/nonground_obstacle_grid.yaml DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/config)
+
+install(FILES include/karcher_local_planner/occupancy_grid_collision.hpp DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION})
+install(FILES launch/obstacle_grid.launch launch/collision.launch DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/launch)
+install(FILES rviz/obstacle_grid.rviz DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/rviz)
+add_executable(collision_detector src/collision_detector.cpp src/path_collision_prediction.cpp)
+set_target_properties(collision_detector PROPERTIES CXX_STANDARD 14 CXX_STANDARD_REQUIRED YES)
 target_link_libraries(collision_detector ${catkin_LIBRARIES} helpers)
+add_dependencies(collision_detector ${catkin_EXPORTED_TARGETS} karcher_local_planner_generate_messages_cpp)
 
 add_executable(behaviour_planner src/behaviour_planner.cpp)
 target_link_libraries(behaviour_planner ${catkin_LIBRARIES} helpers )
@@ -217,6 +268,14 @@ target_link_libraries(karcher_local_planner
 #############
 
 ## Add gtest based cpp test target and link libraries
+if(CATKIN_ENABLE_TESTING)
+  catkin_add_gtest(test_grid_partial_coverage test/test_grid_partial_coverage.cpp)
+  if(TARGET test_grid_partial_coverage)
+    target_link_libraries(test_grid_partial_coverage ${catkin_LIBRARIES})
+    set_target_properties(test_grid_partial_coverage PROPERTIES CXX_STANDARD 14 CXX_STANDARD_REQUIRED YES)
+  endif()
+endif()
+
 # catkin_add_gtest(${PROJECT_NAME}-test test/test_karcher_local_planner.cpp)
 # if(TARGET ${PROJECT_NAME}-test)
 #   target_link_libraries(${PROJECT_NAME}-test ${PROJECT_NAME})
@@ -224,3 +283,10 @@ target_link_libraries(karcher_local_planner
 
 ## Add folders to be run by python nosetests
 # catkin_add_nosetests(test)
+
+install(FILES include/karcher_local_planner/spliced_route.hpp DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION})
+install(FILES include/karcher_local_planner/front_path_connector.hpp DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION})
+
+install(FILES include/karcher_local_planner/axle_path.hpp include/karcher_local_planner/force_forward_gate.hpp DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION})
+
+install(FILES include/karcher_local_planner/road_boundary_layer.hpp include/karcher_local_planner/road_boundary_points.hpp DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION})

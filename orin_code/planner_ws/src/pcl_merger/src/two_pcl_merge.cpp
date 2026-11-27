@@ -1,227 +1,200 @@
 #include <ros/ros.h>
 #include <sensor_msgs/PointCloud2.h>
-
 #include <message_filters/subscriber.h>
 #include <message_filters/synchronizer.h>
 #include <message_filters/sync_policies/approximate_time.h>
-
+#include <tf2_ros/transform_listener.h>
 #include <Eigen/Dense>
+#include <cmath>
+#include <cstring>
+#include <limits>
+#include <stdexcept>
 #include <string>
-#include <cstring>  // memcpy
 
 class DualLidarMerger
 {
-public:
-  DualLidarMerger(ros::NodeHandle& nh, ros::NodeHandle& pnh)
-    : sub_helios_(nh, "helios_points", 5),
-      sub_e1_(nh, "e1_points", 5),
-      sync_(SyncPolicy(10), sub_helios_, sub_e1_),
-      offsets_initialized_(false)
-  {
-    pnh.param<std::string>("target_frame", target_frame_, "base_link");
-    pub_merged_ = nh.advertise<sensor_msgs::PointCloud2>("merged_points", 1);
-
-    // === base_link <- helios 外参 ===
-    {
-
-      // Eigen::Quaternionf q_helios(
-      //     0.999772144628159f,          // w
-      //    -0.012637806772997272f,       // x
-      //    -0.0098230912393895f,         // y
-      //    -0.014122731466774112f        // z
-      // );
-
-      Eigen::Quaternionf q_helios(
-          0.9989579246568183f,          // w
-         -0.03716330714311192f,       // x
-         0.023004808225092516f,         // y
-         -0.013142760975376123f        // z
-      );
-
-      Eigen::Matrix3f R = q_helios.toRotationMatrix();
-
-      T_base_helios_ = Eigen::Matrix4f::Identity();
-      T_base_helios_.block<3,3>(0,0) = R;
-      T_base_helios_(0,3) = 1.84f;   // x
-      T_base_helios_(1,3) = 0.125f;  // y
-      T_base_helios_(2,3) = 2.11f;   // z
-    }
-
-    // === base_link <- e1 外参 ===
-    {
-      // Eigen::Quaternionf q_e1(
-      //     0.9998875021093592f,   // w
-      //     0.0f,                  // x
-      //     0.01499943750632809f,  // y
-      //     0.0f                   // z
-      // );
-
-      Eigen::Quaternionf q_e1(
-          0.9987848093760331f,   // w
-          -0.024974823539446456f,                  // x
-          0.04247393032395726f,  // y
-          0.0010620695318046265f                   // z
-      );
-
-      Eigen::Matrix3f R = q_e1.toRotationMatrix();
-
-      T_base_e1_ = Eigen::Matrix4f::Identity();
-      T_base_e1_.block<3,3>(0,0) = R;
-      T_base_e1_(0,3) = 2.8f;    // x
-      T_base_e1_(1,3) = 0.03f;   // y
-      T_base_e1_(2,3) = 0.715f;  // z
-    }
-
-    sync_.registerCallback(boost::bind(&DualLidarMerger::callback, this, _1, _2));
-
-    ROS_INFO("DualLidarMerger (Eigen-only) initialized. Target frame: %s",
-             target_frame_.c_str());
-  }
-
-private:
-  typedef message_filters::sync_policies::ApproximateTime<sensor_msgs::PointCloud2, sensor_msgs::PointCloud2> SyncPolicy;
-
-  message_filters::Subscriber<sensor_msgs::PointCloud2> sub_helios_;
-  message_filters::Subscriber<sensor_msgs::PointCloud2> sub_e1_;
+  typedef message_filters::sync_policies::ApproximateTime<
+      sensor_msgs::PointCloud2, sensor_msgs::PointCloud2> SyncPolicy;
+  tf2_ros::Buffer tf_buffer_;
+  tf2_ros::TransformListener tf_listener_;
+  message_filters::Subscriber<sensor_msgs::PointCloud2> sub_helios_, sub_e1_;
   message_filters::Synchronizer<SyncPolicy> sync_;
-
   ros::Publisher pub_merged_;
   std::string target_frame_;
-
-  // base_link <- sensor
-  Eigen::Matrix4f T_base_helios_;
-  Eigen::Matrix4f T_base_e1_;
+  double tf_timeout_, max_stamp_skew_;
 
   struct XYZOffsets {
-    int x = -1;
-    int y = -1;
-    int z = -1;
-    bool valid() const { return x >= 0 && y >= 0 && z >= 0; }
-  } xyz_offsets_;
+    int x=-1, y=-1, z=-1;
+    bool valid() const { return x>=0 && y>=0 && z>=0; }
+  };
 
-  bool offsets_initialized_;
-
-  bool initOffsetsFromCloud(const sensor_msgs::PointCloud2& cloud)
+  static std::string frame(std::string value)
   {
-    XYZOffsets tmp;
-    for (const auto& f : cloud.fields)
+    while (!value.empty() && value.front()=='/') value.erase(0,1);
+    return value;
+  }
+
+  bool layout(const sensor_msgs::PointCloud2& a, const sensor_msgs::PointCloud2& b,
+              XYZOffsets& offsets) const
+  {
+    const uint16_t endian=1;
+    const bool host_big=*reinterpret_cast<const uint8_t*>(&endian)==0;
+    if (a.point_step==0 || a.point_step!=b.point_step || a.fields.size()!=b.fields.size() ||
+        a.is_bigendian!=host_big || b.is_bigendian!=host_big)
     {
-      if (f.name == "x") tmp.x = f.offset;
-      else if (f.name == "y") tmp.y = f.offset;
-      else if (f.name == "z") tmp.z = f.offset;
-    }
-    if (!tmp.valid())
-    {
-      ROS_ERROR("Failed to find x/y/z in PointCloud2 fields.");
+      ROS_WARN_THROTTLE(2,"Merger: incompatible point layouts/endianness; skipping pair");
       return false;
     }
-    xyz_offsets_ = tmp;
-    offsets_initialized_ = true;
-    ROS_INFO("XYZ offsets: x=%d, y=%d, z=%d", xyz_offsets_.x, xyz_offsets_.y, xyz_offsets_.z);
+    for (std::size_t i=0; i<a.fields.size(); ++i)
+    {
+      const auto& fa=a.fields[i]; const auto& fb=b.fields[i];
+      if (fa.name!=fb.name || fa.offset!=fb.offset || fa.datatype!=fb.datatype || fa.count!=fb.count)
+      {
+        ROS_WARN_THROTTLE(2,"Merger: field layout mismatch at %s; skipping pair",fa.name.c_str());
+        return false;
+      }
+      if (fa.name=="x" || fa.name=="y" || fa.name=="z")
+      {
+        if (fa.datatype!=sensor_msgs::PointField::FLOAT32 || fa.count!=1 ||
+            static_cast<uint64_t>(fa.offset)+sizeof(float)>a.point_step)
+        {
+          ROS_WARN_THROTTLE(2,"Merger: XYZ must be valid FLOAT32 fields");
+          return false;
+        }
+        if (fa.name=="x") offsets.x=fa.offset;
+        if (fa.name=="y") offsets.y=fa.offset;
+        if (fa.name=="z") offsets.z=fa.offset;
+      }
+    }
+    if (!offsets.valid())
+    {
+      ROS_WARN_THROTTLE(2,"Merger: missing XYZ fields");
+      return false;
+    }
+    for (const auto* cloud : {&a,&b})
+    {
+      if (static_cast<uint64_t>(cloud->width)*cloud->point_step>cloud->row_step ||
+          static_cast<uint64_t>(cloud->row_step)*cloud->height>cloud->data.size())
+      {
+        ROS_WARN_THROTTLE(2,"Merger: invalid cloud row stride/data length");
+        return false;
+      }
+    }
     return true;
   }
 
-  // 把 in 中的点用 T 变换后写入 out，从 start_point_index 开始
-  void transformAndCopyCloud(const sensor_msgs::PointCloud2& in,
-                             const Eigen::Matrix4f& T,
-                             sensor_msgs::PointCloud2& out,
-                             uint32_t start_point_index)
+  Eigen::Matrix4f sensorTransform(const sensor_msgs::PointCloud2& cloud)
   {
-    const uint32_t n             = in.width * in.height;
-    const uint32_t in_point_step = in.point_step;
-    const uint32_t out_step      = out.point_step;
+    const std::string source=frame(cloud.header.frame_id);
+    if (source.empty()) throw std::runtime_error("input cloud has no frame_id");
+    Eigen::Matrix4f result=Eigen::Matrix4f::Identity();
+    if (source==target_frame_) return result;
+    // Use the same calibration RViz uses for raw clouds, at each cloud's
+    // timestamp. Never fall back to a separate hardcoded calibration.
+    const auto transform=tf_buffer_.lookupTransform(
+        target_frame_,source,cloud.header.stamp,ros::Duration(tf_timeout_));
+    const auto& q=transform.transform.rotation;
+    Eigen::Quaternionf rotation(q.w,q.x,q.y,q.z);
+    if (!std::isfinite(rotation.squaredNorm()) || rotation.squaredNorm()<1e-12f)
+      throw std::runtime_error("invalid TF rotation: "+source);
+    rotation.normalize();
+    result.block<3,3>(0,0)=rotation.toRotationMatrix();
+    result(0,3)=transform.transform.translation.x;
+    result(1,3)=transform.transform.translation.y;
+    result(2,3)=transform.transform.translation.z;
+    if (!result.allFinite()) throw std::runtime_error("nonfinite TF: "+source);
+    return result;
+  }
 
-    for (uint32_t i = 0; i < n; ++i)
+  void transformAndCopy(const sensor_msgs::PointCloud2& input, const Eigen::Matrix4f& transform,
+                        const XYZOffsets& offsets, sensor_msgs::PointCloud2& output,
+                        std::size_t start) const
+  {
+    // Respect organized-cloud row padding. memcpy avoids unaligned float
+    // accesses and preserves intensity, ring, time, and all other fields.
+    for (uint32_t row=0; row<input.height; ++row)
+      for (uint32_t col=0; col<input.width; ++col)
+      {
+        const auto* source=input.data.data()+static_cast<std::size_t>(row)*input.row_step+
+                           static_cast<std::size_t>(col)*input.point_step;
+        auto* target=output.data.data()+(start+static_cast<std::size_t>(row)*input.width+col)*output.point_step;
+        std::memcpy(target,source,input.point_step);
+        float x,y,z;
+        std::memcpy(&x,source+offsets.x,sizeof(float));
+        std::memcpy(&y,source+offsets.y,sizeof(float));
+        std::memcpy(&z,source+offsets.z,sizeof(float));
+        if (std::isfinite(x) && std::isfinite(y) && std::isfinite(z))
+        {
+          const Eigen::Vector4f p=transform*Eigen::Vector4f(x,y,z,1);
+          x=p.x(); y=p.y(); z=p.z();
+        }
+        std::memcpy(target+offsets.x,&x,sizeof(float));
+        std::memcpy(target+offsets.y,&y,sizeof(float));
+        std::memcpy(target+offsets.z,&z,sizeof(float));
+      }
+  }
+
+  void callback(const sensor_msgs::PointCloud2ConstPtr& helios,
+                const sensor_msgs::PointCloud2ConstPtr& e1)
+  {
+    XYZOffsets offsets;
+    if (!layout(*helios,*e1,offsets)) return;
+    const uint64_t n1=static_cast<uint64_t>(helios->width)*helios->height;
+    const uint64_t n2=static_cast<uint64_t>(e1->width)*e1->height;
+    if (n1+n2>std::numeric_limits<uint32_t>::max()/helios->point_step)
     {
-      const uint8_t* src = &in.data[i * in_point_step];
-      uint8_t*       dst = &out.data[(start_point_index + i) * out_step];
-
-      // 先拷贝整点（包含强度、ring 等其他字段）
-      std::memcpy(dst, src, in_point_step);
-
-      // 读出拷贝后的 x,y,z
-      float x = *reinterpret_cast<float*>(dst + xyz_offsets_.x);
-      float y = *reinterpret_cast<float*>(dst + xyz_offsets_.y);
-      float z = *reinterpret_cast<float*>(dst + xyz_offsets_.z);
-
-      Eigen::Vector4f p_in(x, y, z, 1.0f);
-      Eigen::Vector4f p_out = T * p_in;
-
-      // 写回新的坐标
-      *reinterpret_cast<float*>(dst + xyz_offsets_.x) = p_out.x();
-      *reinterpret_cast<float*>(dst + xyz_offsets_.y) = p_out.y();
-      *reinterpret_cast<float*>(dst + xyz_offsets_.z) = p_out.z();
+      ROS_WARN_THROTTLE(2,"Merger: point buffer exceeds PointCloud2 row size");
+      return;
+    }
+    try
+    {
+      const Eigen::Matrix4f helios_transform=sensorTransform(*helios);
+      const Eigen::Matrix4f e1_transform=sensorTransform(*e1);
+      sensor_msgs::PointCloud2 output;
+      output.header.frame_id=target_frame_;
+      output.header.stamp=helios->header.stamp;
+      output.fields=helios->fields;
+      output.is_bigendian=helios->is_bigendian;
+      output.point_step=helios->point_step;
+      output.is_dense=helios->is_dense && e1->is_dense;
+      output.height=1; output.width=n1+n2;
+      output.row_step=output.width*output.point_step;
+      output.data.resize(output.row_step);
+      transformAndCopy(*helios,helios_transform,offsets,output,0);
+      transformAndCopy(*e1,e1_transform,offsets,output,n1);
+      pub_merged_.publish(output);
+    }
+    catch (const std::exception& e)
+    {
+      ROS_WARN_THROTTLE(2,"Merger: TF unavailable/invalid; skipping pair: %s",e.what());
     }
   }
 
-  void callback(const sensor_msgs::PointCloud2ConstPtr& helios_msg,
-                const sensor_msgs::PointCloud2ConstPtr& e1_msg)
+public:
+  DualLidarMerger(ros::NodeHandle& nh, ros::NodeHandle& private_nh)
+    : tf_listener_(tf_buffer_), sub_helios_(nh,"helios_points",5),
+      sub_e1_(nh,"e1_points",5), sync_(SyncPolicy(10),sub_helios_,sub_e1_)
   {
-    // 第一次回调时解析 x/y/z offset
-    if (!offsets_initialized_)
-    {
-      if (!initOffsetsFromCloud(*helios_msg))
-      {
-        ROS_ERROR_THROTTLE(1.0, "Cannot init XYZ offsets, skip this frame.");
-        return;
-      }
-    }
-
-    // 检查 layout 一致性（避免乱合并）
-    if (helios_msg->point_step != e1_msg->point_step ||
-        helios_msg->fields.size() != e1_msg->fields.size())
-    {
-      ROS_WARN_THROTTLE(1.0, "PointCloud2 layouts differ, cannot merge safely.");
-      return;
-    }
-    for (size_t i = 0; i < helios_msg->fields.size(); ++i)
-    {
-      const auto& fa = helios_msg->fields[i];
-      const auto& fb = e1_msg->fields[i];
-      if (fa.name != fb.name || fa.datatype != fb.datatype || fa.offset != fb.offset)
-      {
-        ROS_WARN_THROTTLE(1.0, "Field[%zu] mismatch (%s vs %s), cannot merge safely.",
-                          i, fa.name.c_str(), fb.name.c_str());
-        return;
-      }
-    }
-
-    const uint32_t n1 = helios_msg->width * helios_msg->height;
-    const uint32_t n2 = e1_msg->width     * e1_msg->height;
-
-    // 准备输出 cloud
-    sensor_msgs::PointCloud2 out;
-    out.header.frame_id = target_frame_;               // "base_link"
-    out.header.stamp    = helios_msg->header.stamp;    // 或 std::max(...)
-
-    out.fields       = helios_msg->fields;
-    out.is_bigendian = helios_msg->is_bigendian;
-    out.point_step   = helios_msg->point_step;
-    out.is_dense     = helios_msg->is_dense && e1_msg->is_dense;
-
-    out.height   = 1;
-    out.width    = n1 + n2;
-    out.row_step = out.point_step * out.width;
-    out.data.resize(static_cast<size_t>(out.point_step) * out.width);
-
-    // helios → base_link
-    transformAndCopyCloud(*helios_msg, T_base_helios_, out, 0);
-    // e1 → base_link
-    transformAndCopyCloud(*e1_msg, T_base_e1_, out, n1);
-
-    pub_merged_.publish(out);
+    private_nh.param<std::string>("target_frame",target_frame_,"base_link");
+    private_nh.param("tf_timeout",tf_timeout_,0.05);
+    private_nh.param("max_stamp_skew",max_stamp_skew_,0.1);
+    target_frame_=frame(target_frame_);
+    if (target_frame_.empty() || !std::isfinite(tf_timeout_) || tf_timeout_<=0 ||
+        !std::isfinite(max_stamp_skew_) || max_stamp_skew_<=0)
+      throw std::runtime_error("invalid merger frame/timing parameters");
+    sync_.setMaxIntervalDuration(ros::Duration(max_stamp_skew_));
+    pub_merged_=nh.advertise<sensor_msgs::PointCloud2>("merged_points",1);
+    sync_.registerCallback(boost::bind(&DualLidarMerger::callback,this,_1,_2));
+    ROS_INFO("DualLidarMerger: TF-based transforms into %s; maximum pair skew %.3f s",
+             target_frame_.c_str(),max_stamp_skew_);
   }
 };
 
-int main(int argc, char** argv)
+int main(int argc,char** argv)
 {
-  ros::init(argc, argv, "dual_lidar_merger_eigen_only");
-  ros::NodeHandle nh;
-  ros::NodeHandle pnh("~");
-
-  DualLidarMerger node(nh, pnh);
-
-  ros::spin();
+  ros::init(argc,argv,"dual_lidar_merger");
+  ros::NodeHandle nh,private_nh("~");
+  try { DualLidarMerger merger(nh,private_nh); ros::spin(); }
+  catch (const std::exception& e) { ROS_FATAL("Merger configuration: %s",e.what()); return 1; }
   return 0;
 }
-

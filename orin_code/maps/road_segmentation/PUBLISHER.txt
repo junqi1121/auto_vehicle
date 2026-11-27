@@ -1,0 +1,147 @@
+ROS Noetic XYZRGB 地图发布器
+
+publish_segmented_map.launch、publish_segmented_map_clean.launch 和
+publish_segmented_map_height_clean.launch 现在均默认加载 0.5 米体素降采样查看版：
+  outputs_voxel_0p5/GlobalMap_XYZRGB_completed_voxel_0p5.pcd
+来源为 outputs_vehicle_completion/GlobalMap_XYZRGB_completed.pcd，包含清理后的实测点
+和已补全的推断路面、推断路沿。点数由 10,253,519 降到 713,320，文件约 11.41 MB。
+蓝色路面和红色非道路分别进行 0.5×0.5×0.5 米体素采样，每个类别的每个体素选取
+最靠近质心的原有点；混合类别体素最多保留红、蓝各一点，不平均颜色、不移动点。
+完整地图和原始分层文件保留在 outputs_vehicle_completion/；降采样索引和参数见
+outputs_voxel_0p5/completed_source_indices.npy、report.json。推断点仍是推断几何。
+
+与现有定位启动入口一起发布：
+  bash /home/paper/4_localization.bash
+该 bash 保持原样；/home/paper/launch/4_localization.launch 按原有单行 XML 风格增加
+/Segmented_Map 和 /Road_Boundary 两个原生点云发布器；map_djb 读取同一份 0.5 米地图的
+纯 XYZ 格式副本 outputs_voxel_0p5/GlobalMap_XYZ_completed_voxel_0p5.pcd，保留原话题、
+坐标系和发布间隔。此副本与 SurfMap_filtered4.pcd 同为 binary XYZ，每点三个 float32；
+713,320 个点的 XYZ 位模式和顺序完全不变。彩色分割话题继续使用原 XYZRGB 文件。
+边界仍使用 outputs_traversable_area/Road_Boundary.pcd 的完整分辨率，共 25,284 点。
+已由该入口发布地图时，不再另起本文件下面的独立地图发布入口。
+如果同时运行道路边界 overlay 或 planning_with_road_boundary.launch，请传入
+publish_boundary_cloud:=false，让定位入口负责 /Road_Boundary 的静态发布。
+本轮已在独立 localhost ROS master 上实际验证两个原生发布器：点数、map 坐标系、
+全部 XYZRGB 数据与对应 PCD 一致，后连接订阅者也能收到锁存地图。测试进程已退出，
+未重启在线程序；记录见 outputs_voxel_0p5/publisher_smoke_report.json。
+
+额外的轻量可视化版本：
+  outputs_visualization/GlobalMap_XYZRGB_visualization.pcd
+该文件直接由完整清理/补全地图按 1.0 米体素生成，213,877 点，约 3.42 MB，红蓝类别
+独立采样并保留原有 XYZRGB。现有 0.5 米地图与完整分辨率边界继续保留。
+4_localization.bash 对应的 launch 自动增加 /Segmented_Map_Visualization，仍为
+原生 pcl_ros/pcd_to_pointcloud、frame_id=map、interval=0、latch=true、低优先级。
+在 RViz 订阅 /Segmented_Map_Visualization，Color Transformer=RGB8，即可查看轻量版。
+可选预设（不会随定位自动启动 RViz）：
+  rviz -d /home/paper/maps/road_segmentation/outputs_visualization/segmented_map_visualization.rviz
+预设显示轻量分割地图与 /Road_Boundary，固定坐标系 map，帧率 15。
+复现命令：
+  python3 -B downsample_segmented_map.py --leaf-size 1.0 --output-dir outputs_visualization --output-name GlobalMap_XYZRGB_visualization.pcd --purpose visualization
+
+启动当前查看版：
+  cd /home/paper/maps/road_segmentation
+  ROS_HOME="$PWD/.cache/ros" ROS_LOG_DIR="$PWD/.cache/ros/log" TMPDIR="$PWD/.cache/tmp" \
+    roslaunch publish_segmented_map.launch
+
+三个入口都是原生 pcl_ros/pcd_to_pointcloud，主话题 /Segmented_Map，frame_id=map。
+RViz：Fixed Frame=map，PointCloud2 topic=/Segmented_Map，Color Transformer=RGB8。
+也可直接在 PCD 查看器中打开上述 GlobalMap_XYZRGB_completed_voxel_0p5.pcd。
+默认关闭额外推断层的话题，避免和合并文件里的同一批推断点重复显示。
+
+此前完整分辨率版本的验证记录：已实际接收 /Segmented_Map 并核对全部 XYZRGB 数据，
+共 10,253,519 点、164,056,304 字节完全一致。
+实时验证记录：outputs_traversable_area/segmented_map_live_verification.json。
+修改 launch 文件不会使已运行的锁存节点自动换图；后续更换文件需重启对应地图发布器。
+不要同时启动两个 /Segmented_Map 发布器，也不需要重启定位或规划。
+
+完整道路区域边界另发布在 /Road_Boundary，绿色 XYZRGB：
+  outputs_traversable_area/Road_Boundary.pcd
+包含当前全部蓝色路面区域的外轮廓和内部非道路孔洞边界，详见 ROAD_BOUNDARY.txt。
+该层表达已标注道路的范围，包含地图覆盖终点，不把每条线都解释成真实路沿。
+
+分别检查实测地图和推断几何：
+  outputs_vehicle_completion/GlobalMap_XYZRGB_clean.pcd：仅保留实测点；蓝色路面，红色其他。
+  outputs_vehicle_completion/Inferred_Road_Surface.pcd：独立青色推断路面，包含此前停车路段和本次局部补全。
+  outputs_vehicle_completion/Inferred_Curb.pcd：独立橙色推断路沿。
+
+只查看实测地图：
+  cd /home/paper/maps/road_segmentation
+  ROS_HOME="$PWD/.cache/ros" ROS_LOG_DIR="$PWD/.cache/ros/log" TMPDIR="$PWD/.cache/tmp" \
+    roslaunch publish_segmented_map.launch pcd_file:="$PWD/outputs_vehicle_completion/GlobalMap_XYZRGB_clean.pcd"
+
+按三个独立话题显示，以颜色区分推断几何：
+  cd /home/paper/maps/road_segmentation
+  ROS_HOME="$PWD/.cache/ros" ROS_LOG_DIR="$PWD/.cache/ros/log" TMPDIR="$PWD/.cache/tmp" \
+    roslaunch publish_segmented_map.launch pcd_file:="$PWD/outputs_vehicle_completion/GlobalMap_XYZRGB_clean.pcd" publish_inferred_surface:=true publish_inferred_curb:=true
+
+在 RViz 分别添加 /Segmented_Map、/Inferred_Road_Surface、/Inferred_Curb，
+均使用 RGB8 着色。推断路面与路沿不代表当前障碍物已经离开，也不代替在线障碍物检测。
+
+可在 roslaunch 命令末尾覆盖这些参数：
+  pcd_file:=/home/paper/maps/road_segmentation/outputs_vehicle_completion/GlobalMap_XYZRGB_clean.pcd
+  topic:=/Segmented_Map
+  frame_id:=map
+  publish_inferred_surface:=true
+  inferred_file:=/home/paper/maps/road_segmentation/outputs_vehicle_completion/Inferred_Road_Surface.pcd
+  inferred_topic:=/Inferred_Road_Surface
+  publish_inferred_curb:=true
+  inferred_curb_file:=/home/paper/maps/road_segmentation/outputs_vehicle_completion/Inferred_Curb.pcd
+  inferred_curb_topic:=/Inferred_Curb
+所有三个入口均接受并转发这些参数。frame_id 只声明原始 XYZ 的坐标系，
+不执行坐标变换、不发布 TF。
+
+发布行为与资源：
+  标准 binary XYZRGB，使用本机已有 pcl_ros 1.7.4，无需编译或安装。
+  interval=0.0、latch=true：发布一次并保持节点运行，后连接的订阅者可收到完整地图。
+  节点 nice=19、空闲 I/O 优先级；直接读取已离线降采样的文件，不使用 GPU、不回放 bag。
+  原生 PCL 节点没有 Python 离线处理器的内存/整机负载检查或 512 MiB 输入限制。
+  命令中的环境变量仅对本次运行生效，将 roslaunch 父进程日志、缓存和临时文件放在工作目录。
+  launch 同时为子节点设置这些路径；不设置父进程环境时 ROS 可能仍写入 ~/.ros。
+  时间戳为首次发布时 ROS 时间；若 use_sim_time=true，需要已有有效 /clock。
+  launch 不修改 use_sim_time 或其他全局环境配置。
+
+历史版本均保留，可显式指定 pcd_file：
+  outputs_vehicle_remnant_clean/GlobalMap_XYZRGB_clean.pcd：上一轮车辆残留清理。
+  outputs_road_overhead_clean/GlobalMap_XYZRGB_clean.pcd：先前 ROAD 上方悬空点清理。
+  outputs_road_height_clean/GlobalMap_XYZRGB_clean.pcd：先前路面上下各 1.7 米清理。
+  outputs_road_noise_clean/GlobalMap_XYZRGB_clean.pcd：早期孤立红点清理。
+  outputs_parked_road/full/GlobalMap_XYZRGB.pcd：前一版保留全部原始点的着色地图。
+历史清理结果和数量见各自目录 RESULT.txt、report.json。
+完整原始点数和顺序的本次着色地图单独保存在
+outputs_vehicle_completion/full/GlobalMap_XYZRGB.pcd，不含生成的推断点。
+
+原生节点源码依据（与本机版本一致）：
+https://raw.githubusercontent.com/ros-perception/perception_pcl/1.7.4/pcl_ros/tools/pcd_to_pointcloud.cpp
+
+以下为保留的 Python 发布器用法
+
+运行（使用本机已有 ROS Noetic 环境，不需要编译或安装包）：
+  cd /home/paper/maps/road_segmentation
+  python3 -B publish_segmented_map.py
+
+默认读取：outputs_trajectory/GlobalMap_XYZRGB.pcd
+默认话题：/Segmented_Map
+消息类型：sensor_msgs/PointCloud2
+默认 frame_id：original_map
+
+RViz：Fixed Frame 设为 original_map；添加 PointCloud2，选择 /Segmented_Map，Color Transformer 选择 RGB8。
+若当前 ROS 系统使用其他地图坐标系，确认 PCD 的 XYZ 就属于该坐标系后指定，例如：
+  python3 -B publish_segmented_map.py --frame-id map
+--frame-id 只声明坐标系名称，不计算坐标变换，也不发布 TF。
+
+指定其他同格式文件：
+  python3 -B publish_segmented_map.py --pcd outputs_geometry/GlobalMap_XYZRGB.pcd --frame-id original_map
+
+仅检查文件，不注册节点、不联系 ROS master、不发布点云：
+  python3 -B publish_segmented_map.py --check
+
+发布方式与资源
+完整保留 10,342,198 个点及其 XYZ/RGB 字节，FLOAT32 x/y/z/rgb，point_step=16。
+一次载入、一次 publish、latch=True、queue_size=1，之后保持节点等待订阅。
+后启动 RViz 或其他订阅者时会收到锁存地图，不需要定时重复发送。节点必须保持运行，Ctrl-C 可停止。
+静态消息时间戳为 0，避免锁存地图使用过期的动态 TF 时间。
+地图数据约 158 MiB，每个新订阅者都需要接收全图；ROS 序列化/订阅端会有额外内存副本。
+不逐点创建 Python 对象，不使用 GPU，不回放 bag；自身 nice=19，空闲 I/O 优先级。
+载入时使用既有内存/整机负载检查，之后无点云处理循环。ROS 的通信线程按连接建立，单次大消息传输不属于分块限速处理。
+所有本程序日志和缓存写入当前工作目录的 .cache/；不修改环境配置或现有在线节点。
+仅接受本项目导出的标准 binary PCL XYZRGB；单个原始数据体上限 512 MiB。

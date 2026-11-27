@@ -1,0 +1,18 @@
+<launch>
+  <arg name="endpoint" default="$(optenv DASHSCOPE_BASE_URL https://dashscope.aliyuncs.com/compatible-mode/v1)" />
+  <arg name="model" default="qwen-plus" />
+  <arg name="microphone" default="true" />
+  <arg name="audio_device" default="plughw:CARD=WEBCAM,DEV=0" />
+  <arg name="timeout" default="5.0" />
+  <arg name="max_command_age" default="8.0" />
+  <include file="$(find voice_command_ros)/launch/voice.launch">
+    <arg name="semantic_backend" value="dashscope" />
+    <arg name="start_llm" value="false" />
+    <arg name="endpoint" value="$(arg endpoint)" />
+    <arg name="semantic_model" value="$(arg model)" />
+    <arg name="semantic_timeout" value="$(arg timeout)" />
+    <arg name="max_command_age" value="$(arg max_command_age)" />
+    <arg name="microphone" value="$(arg microphone)" />
+    <arg name="audio_device" value="$(arg audio_device)" />
+  </include>
+</launch>

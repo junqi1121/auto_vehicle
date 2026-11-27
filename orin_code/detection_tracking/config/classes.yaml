@@ -1,0 +1,12 @@
+# nuScenes detector class IDs. AB3DMOT motion classes exclude 2, 5, and 9.
+classes:
+  - car
+  - truck
+  - construction_vehicle
+  - bus
+  - trailer
+  - barrier
+  - motorcycle
+  - bicycle
+  - pedestrian
+  - traffic_cone

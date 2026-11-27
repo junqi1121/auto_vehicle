@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- Additive preview: reads existing perception; never changes planner inputs. -->
+  <!-- Closed semantic limits of the complete latest blue area, including holes. -->
+  <arg name="boundary_file" default="$(dirname)/outputs_traversable_area/area_boundary_segments.json"/>
+  <arg name="boundary_pcd" default="$(dirname)/outputs_traversable_area/Road_Boundary.pcd"/>
+  <arg name="input_grid_topic" default="/local_obstacles/grid"/>
+  <arg name="input_valid_topic" default="/local_obstacles/valid"/>
+  <arg name="output_grid_topic" default="/local_obstacles_with_curbs/grid"/>
+  <arg name="output_valid_topic" default="/local_obstacles_with_curbs/valid"/>
+  <arg name="enable_inferred" default="true"/>
+  <arg name="boundary_margin_m" default="0.0"/>
+  <arg name="publish_boundary_cloud" default="true"/>
+  <env name="ROS_HOME" value="$(dirname)/.cache/ros"/>
+  <env name="ROS_LOG_DIR" value="$(dirname)/.cache/ros/log"/>
+  <env name="TMPDIR" value="$(dirname)/.cache/tmp"/>
+  <env name="PYTHONDONTWRITEBYTECODE" value="1"/>
+  <env name="OPENBLAS_NUM_THREADS" value="1"/>
+  <env name="OMP_NUM_THREADS" value="1"/>
+  <node pkg="road_boundary_tools" type="road_boundary_overlay"
+        name="road_boundary_overlay" output="screen" launch-prefix="nice -n 19 ionice -c 3">
+    <param name="boundary_file" value="$(arg boundary_file)"/>
+    <param name="input_grid_topic" value="$(arg input_grid_topic)"/>
+    <param name="input_valid_topic" value="$(arg input_valid_topic)"/>
+    <param name="output_grid_topic" value="$(arg output_grid_topic)"/>
+    <param name="output_valid_topic" value="$(arg output_valid_topic)"/>
+    <param name="enable_inferred" value="$(arg enable_inferred)"/>
+    <param name="boundary_margin_m" value="$(arg boundary_margin_m)"/>
+    <param name="map_frame" value="map"/>
+    <param name="max_grid_cells" value="500000"/>
+  </node>
+  <node if="$(arg publish_boundary_cloud)" pkg="pcl_ros" type="pcd_to_pointcloud"
+        name="road_boundary_cloud" output="screen" launch-prefix="nice -n 19 ionice -c 3">
+    <param name="file_name" value="$(arg boundary_pcd)"/>
+    <param name="frame_id" value="map"/>
+    <param name="interval" value="0.0"/>
+    <param name="latch" value="true"/>
+    <remap from="cloud_pcd" to="/Road_Boundary"/>
+  </node>
+</launch>

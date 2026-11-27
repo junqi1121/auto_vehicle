@@ -1,0 +1,199 @@
+{
+  "purpose": "Local correction of the curved curb confirmed by user images and measured SurfMap / CornerMap.",
+  "source_trace": "outputs_curved_curb/curb_trace_measured.json",
+  "vertices_xy": [
+    [
+      -150.0880264369994,
+      -112.37278302682576
+    ],
+    [
+      -150.11787755270566,
+      -113.17378796494478
+    ],
+    [
+      -150.14776616115063,
+      -113.9751832877531
+    ],
+    [
+      -150.11492054726858,
+      -114.78112629616282
+    ],
+    [
+      -150.23118421906383,
+      -115.57421062876604
+    ],
+    [
+      -150.35110252035406,
+      -116.39883048102604
+    ],
+    [
+      -150.7025286665392,
+      -117.19664455217179
+    ],
+    [
+      -150.96415962865075,
+      -117.52984505359998
+    ],
+    [
+      -151.39680890633852,
+      -117.67918153113253
+    ],
+    [
+      -151.70304613844866,
+      -117.98449732180464
+    ],
+    [
+      -152.07397937988998,
+      -118.18531241725293
+    ],
+    [
+      -154.45943115635828,
+      -118.6618440112669
+    ],
+    [
+      -156.0597796862908,
+      -118.68013779522515
+    ],
+    [
+      -157.64176185920232,
+      -118.8626799172866
+    ],
+    [
+      -158.45769235517452,
+      -118.74327545446141
+    ],
+    [
+      -159.25869729329358,
+      -118.7731265701677
+    ],
+    [
+      -160.0497518595105,
+      -118.90248140489501
+    ]
+  ],
+  "order": "north to south to west; raised island on right",
+  "scope_polygon": [
+    [
+      -160.5,
+      -119.5
+    ],
+    [
+      -149.5,
+      -119.5
+    ],
+    [
+      -149.5,
+      -112.37278302682576
+    ],
+    [
+      -160.5,
+      -112.37278302682576
+    ]
+  ],
+  "boundary_margin_m": 0.1,
+  "uncertain_segments": [
+    10
+  ],
+  "uncertain_connection_rule": "Any removed blue point projected to this connection is unknown/red, not confirmed nonroad. The connection is a reviewed hypothesis, not an automatically validated curb gap.",
+  "reported_pose_xy": [
+    -147.7213899428943,
+    -125.67279696236744
+  ],
+  "reported_pose_yaw_degrees": 120.4866,
+  "pose_usage": "XY and heading for local scene identification only; screenshot Z not used for height fitting.",
+  "view_bounds": [
+    -162,
+    -144,
+    -128,
+    -108
+  ],
+  "road_witness_regions": [
+    {
+      "name": "west_branch_uphill_road",
+      "polygon": [
+        [
+          -153.8,
+          -124.6
+        ],
+        [
+          -152,
+          -124.6
+        ],
+        [
+          -152,
+          -122.8
+        ],
+        [
+          -153.8,
+          -122.8
+        ]
+      ]
+    },
+    {
+      "name": "north_main_road",
+      "polygon": [
+        [
+          -149.5,
+          -118.5
+        ],
+        [
+          -148.5,
+          -118.5
+        ],
+        [
+          -148.5,
+          -115.5
+        ],
+        [
+          -149.5,
+          -115.5
+        ]
+      ]
+    },
+    {
+      "name": "turn_center",
+      "polygon": [
+        [
+          -149.6,
+          -123
+        ],
+        [
+          -148.6,
+          -123
+        ],
+        [
+          -148.6,
+          -121
+        ],
+        [
+          -149.6,
+          -121
+        ]
+      ]
+    },
+    {
+      "name": "reported_pose_road_floor",
+      "polygon": [
+        [
+          -148.3,
+          -126.2
+        ],
+        [
+          -147.1,
+          -126.2
+        ],
+        [
+          -147.1,
+          -125.2
+        ],
+        [
+          -148.3,
+          -125.2
+        ]
+      ]
+    }
+  ],
+  "threshold_note": "Two weak measured positions have 3.9cm and4.4cm rises; accepted locally using image-confirmed curb, adjacent stronger steps and Corner continuity. No global6cm threshold change.",
+  "west_branch_note": "Farwest fitted upper height may include vegetationbase, not exact curb-stone rise. Branch low road remains unchanged.",
+  "previous_blue_rule": "Blue can be vetoed only within this reviewed patch; every other label is retained."
+}

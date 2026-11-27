@@ -1,0 +1,4 @@
+# Last selected releases compatible with the vehicle's Python 3.8.
+pip==25.0.1
+setuptools==75.3.2
+wheel==0.45.1

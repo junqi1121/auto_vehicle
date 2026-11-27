@@ -1,0 +1,39 @@
+<launch>
+  <arg name="start_camera" default="false" />
+  <arg name="model" default="yolo26n-pose.pt" />
+  <arg name="imgsz" default="640" />
+  <!-- <arg name="image_topic" default="/camera/color/image_raw" /> -->
+  <arg name="image_topic" default="/orbbec/color/image_raw" />
+  <arg name="inference_rate" default="5.0" />
+  <!-- 使用当前激活环境的 Python，覆盖 catkin 包装脚本的系统解释器。 -->
+  <arg name="pose_python" default="python3" />
+  <!-- <include if="$(arg start_camera)" file="$(find realsense2_camera)/launch/rs_camera.launch">
+    <arg name="camera" value="camera" />
+    <arg name="color_width" value="640" />
+    <arg name="color_height" value="480" />
+    <arg name="color_fps" value="30" />
+    <arg name="enable_color" value="true" />
+    <arg name="enable_depth" value="false" />
+    <arg name="enable_infra1" value="false" />
+    <arg name="enable_infra2" value="false" />
+    <arg name="enable_pointcloud" value="false" />
+  </include> -->
+  <node pkg="yolo_pose_ros" type="yolo_pose_node.py" name="pose_wave_stop" output="screen" launch-prefix="/usr/bin/env $(arg pose_python)">
+    <param name="model" value="$(arg model)" />
+    <param name="imgsz" value="$(arg imgsz)" />
+    <param name="keypoint_threshold" value="0.40" />
+    <param name="window_seconds" value="2" />
+    <param name="min_duration" value="0.35" />
+    <param name="min_amplitude" value="0.12" />
+    <param name="hand_above_ratio" value="0.45" />
+    <param name="hand_height_margin" value="0.8" />
+    <param name="min_motion_segments" value="2" />
+    <param name="min_segment_samples" value="3" />
+    <param name="min_segment_duration" value="0.15" />
+    <param name="vertical_ratio" value="1.5" />
+    <param name="stop_hold_seconds" value="10.0" />
+    <param name="inference_rate" value="$(arg inference_rate)" />
+    <remap from="/camera/color/image_raw" to="$(arg image_topic)" />
+  </node>
+  <node pkg="yolo_pose_ros" type="stop_node.py" name="stop" output="screen" />
+</launch>

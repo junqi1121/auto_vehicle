@@ -1,0 +1,57 @@
+# Only obstacle evidence; not a traversability/free-space map.
+cloud_topic: /patchworkpp/merged/nonground
+input_frame: base_link
+map_frame: map
+segmentation_namespace: /patchworkpp/merged
+# resolution: 0.20  # previous value
+# resolution: 0.10  # previous value
+# resolution: 0.05  # previous value
+resolution: 0.10
+# Only nonground points at or below this Z in base_link count toward occupancy.
+# Applied before map projection/counting; independent of grid display z_offset.
+max_obstacle_z: 1.75
+# Map display height = base_link Z in map at cloud time + this offset (metres).
+# Positive raises the plane, negative lowers it. Collision checking stays in XY.
+z_offset: 0.0
+# Require this many filtered points in the SAME cell and cloud to mark occupied.
+# Fewer points leave the cell unknown; counts do not persist across clouds.
+# min_points_per_cell: 8  # previous value
+# min_points_per_cell: 12  # previous value
+min_points_per_cell: 5
+# Horizontal window aligned to base_link yaw at cloud time, published in map.
+# Distances from base_link in metres; one extra cell pads each map edge.
+# forward_distance: 30.0  # previous value
+forward_distance: 22.5
+# rear_distance: 3.0  # previous value
+rear_distance: 2.25
+# left_distance: 15.0  # previous value
+# left_distance: 11.25  # previous value
+# left_distance: 5.625  # previous value
+left_distance: 15.0
+# right_distance: 15.0  # previous value
+# right_distance: 11.25  # previous value
+# right_distance: 5.625  # previous value
+right_distance: 15.0
+# Fallbacks; live Patchwork++ min_r/max_r parameters take precedence.
+min_range: 0.5
+max_range: 30.0
+# No cloud/grid age expiry; retain the last valid grid between updates.
+tf_wait: 0.05
+max_input_points: 2000000
+# Fallback vehicle-return prism in base_link, with no Z limits.
+# Uses the same bounds as merged.yaml; its enabled mask takes precedence.
+# Configured 4 m length ending at E1 x=2.8; rollout footprint width is 1.8 m.
+self_min_x: -1.2
+self_max_x: 2.8
+self_min_y: -0.9
+self_max_y: 0.9
+
+max_grid_cells: 500000
+
+# Static map-frame road boundary. One point is sufficient; no LiDAR Z/self/noise
+# filters or freshness timeout apply. With no connected publisher, use LiDAR
+# obstacles only. A connected publisher must supply a valid nonempty cloud.
+# This enable flag is also read by collision_detector and rollout_replanner at startup.
+use_road_boundary: true
+road_boundary_topic: /Road_Boundary
+road_boundary_buffer: 0.10

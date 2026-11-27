@@ -1,0 +1,98 @@
+# HELIOS Patchwork++ tuning: complete, independent configuration.
+# This node does not load params.yaml or merged.yaml. Restart planning after edits.
+
+# Sensor input and processing coordinates
+cloud_topic: /helios_points
+sensor_frame: helios
+expected_frame: base_link
+sensor_centered: true
+coverage_min_r: 0.5
+coverage_max_r: 30.0
+
+# Force the nearest two laser scan rings into ground after segmentation.
+# Driver ring IDs are zero-based, ordered from lowest elevation upwards.
+# This also suppresses real objects/kerbs hit by these channels at any height.
+# Set [] to disable. Vehicle self-mask and coverage limits still apply.
+force_ground_ring_ids: [0, 1]
+
+# Ground classification: tune these independently for this sensor
+# th_seeds: 0.08  # previous value
+# th_seeds: 0.06  # previous value
+# th_seeds: 0.10  # previous value
+th_seeds: 0.12
+# th_dist: 0.065  # previous value
+th_dist: 0.3
+th_seeds_v: 0.25
+th_dist_v: 0.1
+num_iter: 3
+num_lpr: 20
+# num_min_pts: 10  # previous value
+# num_min_pts: 8  # previous value
+num_min_pts: 12
+# uprightness_thr: 0.707  # previous value
+# uprightness_thr: 0.90  # previous value
+# uprightness_thr: 0.85  # previous value
+uprightness_thr: 0.80
+adaptive_seed_selection_margin: -1.2
+
+# Ground recovery and noise handling
+enable_TGR: true
+enable_RVPF: true
+enable_RNR: true
+RNR_ver_angle_thr: -15.0
+RNR_intensity_thr: 0.2
+
+# Vehicle self-mask in base_link, all heights
+self_filter_enabled: true
+self_min_x: -1.2
+self_max_x: 2.8
+self_min_y: -0.9
+self_max_y: 0.9
+
+# Ground-height recovery over the entire 30 m coverage; also applied in merged.yaml
+input_ground_z: 0.0
+# near_ground_override_enabled: false  # previous value
+near_ground_override_enabled: true
+# near_ground_min_x: 2.8  # previous near-front bounds
+near_ground_min_x: -30.0
+# near_ground_max_x: 5.0  # previous near-front bounds
+near_ground_max_x: 30.0
+# near_ground_min_y: -2.35  # previous near-front bounds
+near_ground_min_y: -30.0
+# near_ground_max_y: 2.35  # previous near-front bounds
+near_ground_max_y: 30.0
+near_ground_height: 0.25
+
+# Polar patch layout and adaptive thresholds
+czm:
+  num_zones: 4
+  num_sectors_each_zone:
+  - 16
+  - 32
+  - 54
+  - 32
+  mum_rings_each_zone:
+  - 2
+  - 4
+  - 4
+  - 4
+  elevation_thresholds:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  flatness_thresholds:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+
+# Other existing defaults; sensor height/internal radii are replaced from TF and coverage above
+sensor_height: 1.723
+virtual_sensor_height: 2.11
+min_r: 0.5
+max_r: 30.0
+mode: czm
+save_flag: true
+verbose: false
+visualize: false

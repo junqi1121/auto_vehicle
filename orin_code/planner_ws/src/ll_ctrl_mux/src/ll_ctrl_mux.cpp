@@ -17,7 +17,7 @@ public:
     pnh.param<std::string>("mode_state_topic",   mode_state_topic_, "/mode_state");
     pnh.param<std::string>("joy_topic",          joy_topic_,        "/cmd_ll_ctrl_joy");
     pnh.param<std::string>("ll_ctrl_auto_topic", auto_ll_topic_,    "/cmd_ll_ctrl_auto");
-    pnh.param<std::string>("out_topic",          out_topic_,        "/cmd_ll_ctrl");
+    pnh.param<std::string>("out_topic",          out_topic_,        "/cmd_ll_ctrl_raw");
 
     pnh.param<double>("loop_rate_hz",            loop_rate_hz_,     20.0);  // 发布频率
     pnh.param<bool>("publish_zero_in_manual",    publish_zero_in_manual_, true);
@@ -65,6 +65,7 @@ private:
   void autoCb(const geometry_msgs::Twist::ConstPtr& msg)
   {
     last_auto_ = *msg;
+    auto_received_ = ros::WallTime::now();
     // std::cout<<last_auto_.angular.z<<"!!!!!!!!!!!!!!!!!!"<<std::endl;
     has_auto_ = true;
     // if(mode_state_==3)
@@ -106,6 +107,10 @@ private:
         //   return;
         // }
         cmd = last_auto_;
+        if (auto_received_.isZero() || (ros::WallTime::now()-auto_received_).toSec()>0.5) {
+          cmd.linear.x=-90.0;
+          ROS_WARN_THROTTLE(2.0,"Autonomous command expired: braking");
+        }
         // double z = cmd.angular.z;
         // cmd.angular.z = cmd.angular.z/M_PI*180;
         has_auto_ = false;
@@ -138,6 +143,7 @@ private:
   bool   publish_zero_in_manual_{true};
 
   // -------- 状态 --------
+  ros::WallTime auto_received_;
   int mode_state_{0};                 // 0 manual, 1 joy, 2 pause, 3 auto
   geometry_msgs::Twist last_joy_;
   geometry_msgs::Twist last_auto_;

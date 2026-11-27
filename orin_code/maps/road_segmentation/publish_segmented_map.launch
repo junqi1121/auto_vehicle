@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- Standalone ROS Noetic launch file; no catkin build is required. -->
+  <!-- 0.5 m voxel representatives of the completed measured/inferred viewer map.
+       Use GlobalMap_XYZRGB_clean.pcd below when only measured points are wanted. -->
+  <arg name="pcd_file" default="$(dirname)/outputs_voxel_0p5/GlobalMap_XYZRGB_completed_voxel_0p5.pcd" />
+  <arg name="topic" default="/Segmented_Map" />
+  <arg name="frame_id" default="map" />
+  <arg name="publish_inferred_surface" default="false" />
+  <arg name="inferred_file" default="$(dirname)/outputs_vehicle_completion/Inferred_Road_Surface.pcd" />
+  <arg name="inferred_topic" default="/Inferred_Road_Surface" />
+  <arg name="publish_inferred_curb" default="false" />
+  <arg name="inferred_curb_file" default="$(dirname)/outputs_vehicle_completion/Inferred_Curb.pcd" />
+  <arg name="inferred_curb_topic" default="/Inferred_Curb" />
+
+  <!-- These variables cover the child node. Set them for roslaunch itself
+       as shown in PUBLISHER.txt to keep its own logs here as well. -->
+  <env name="ROS_HOME" value="$(dirname)/.cache/ros" />
+  <env name="ROS_LOG_DIR" value="$(dirname)/.cache/ros/log" />
+  <env name="TMPDIR" value="$(dirname)/.cache/tmp" />
+  <env name="OMP_NUM_THREADS" value="2" />
+  <env name="OPENBLAS_NUM_THREADS" value="2" />
+
+  <node pkg="pcl_ros" type="pcd_to_pointcloud"
+        name="$(anon segmented_map_pcd)" output="screen"
+        launch-prefix="nice -n 19 ionice -c 3">
+    <param name="file_name" type="str" value="$(arg pcd_file)" />
+    <param name="frame_id" type="str" value="$(arg frame_id)" />
+    <!-- pcl_ros 1.7.4: interval <= 0 fires once; spin keeps the latch alive. -->
+    <param name="interval" type="double" value="0.0" />
+    <param name="latch" type="bool" value="true" />
+    <remap from="cloud_pcd" to="$(arg topic)" />
+  </node>
+
+  <!-- Optional cyan diagnostic layer. Disabled for the completed map because
+       its road inference is already included there in blue. -->
+  <node if="$(arg publish_inferred_surface)" pkg="pcl_ros" type="pcd_to_pointcloud"
+        name="$(anon inferred_road_surface_pcd)" output="screen"
+        launch-prefix="nice -n 19 ionice -c 3">
+    <param name="file_name" type="str" value="$(arg inferred_file)" />
+    <param name="frame_id" type="str" value="$(arg frame_id)" />
+    <param name="interval" type="double" value="0.0" />
+    <param name="latch" type="bool" value="true" />
+    <remap from="cloud_pcd" to="$(arg inferred_topic)" />
+  </node>
+
+  <!-- Optional orange diagnostic layer. The completed map includes it in red. -->
+  <node if="$(arg publish_inferred_curb)" pkg="pcl_ros" type="pcd_to_pointcloud"
+        name="$(anon inferred_curb_pcd)" output="screen"
+        launch-prefix="nice -n 19 ionice -c 3">
+    <param name="file_name" type="str" value="$(arg inferred_curb_file)" />
+    <param name="frame_id" type="str" value="$(arg frame_id)" />
+    <param name="interval" type="double" value="0.0" />
+    <param name="latch" type="bool" value="true" />
+    <remap from="cloud_pcd" to="$(arg inferred_curb_topic)" />
+  </node>
+</launch>

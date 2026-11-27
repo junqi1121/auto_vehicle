@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- Compatibility entry point for the 0.5 m completed viewer map. -->
+  <arg name="pcd_file" default="$(dirname)/outputs_voxel_0p5/GlobalMap_XYZRGB_completed_voxel_0p5.pcd" />
+  <arg name="topic" default="/Segmented_Map" />
+  <arg name="frame_id" default="map" />
+  <arg name="publish_inferred_surface" default="false" />
+  <arg name="inferred_file" default="$(dirname)/outputs_vehicle_completion/Inferred_Road_Surface.pcd" />
+  <arg name="inferred_topic" default="/Inferred_Road_Surface" />
+  <arg name="publish_inferred_curb" default="false" />
+  <arg name="inferred_curb_file" default="$(dirname)/outputs_vehicle_completion/Inferred_Curb.pcd" />
+  <arg name="inferred_curb_topic" default="/Inferred_Curb" />
+  <include file="$(dirname)/publish_segmented_map.launch">
+    <arg name="pcd_file" value="$(arg pcd_file)" />
+    <arg name="topic" value="$(arg topic)" />
+    <arg name="frame_id" value="$(arg frame_id)" />
+    <arg name="publish_inferred_surface" value="$(arg publish_inferred_surface)" />
+    <arg name="inferred_file" value="$(arg inferred_file)" />
+    <arg name="inferred_topic" value="$(arg inferred_topic)" />
+    <arg name="publish_inferred_curb" value="$(arg publish_inferred_curb)" />
+    <arg name="inferred_curb_file" value="$(arg inferred_curb_file)" />
+    <arg name="inferred_curb_topic" value="$(arg inferred_curb_topic)" />
+  </include>
+</launch>

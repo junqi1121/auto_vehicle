@@ -7,7 +7,15 @@
 #include <tf2_ros/transform_listener.h>
 #include <tf2_geometry_msgs/tf2_geometry_msgs.h>
 #include <std_msgs/Float64.h>
+#include <std_msgs/Int8.h>
 #include <std_msgs/Int16.h>
+#include <std_msgs/String.h>
+#include <std_msgs/Bool.h>
+#include <karcher_local_planner/occupancy_grid_collision.hpp>
+#include <karcher_local_planner/road_boundary_layer.hpp>
+#include <visualization_msgs/MarkerArray.h>
+#include <chrono>
+#include <karcher_local_planner/CollisionStatus.h>
 #include <nav_msgs/Odometry.h>
 #include <nav_msgs/Path.h>
 #include <geometry_msgs/TransformStamped.h>
@@ -42,6 +50,78 @@ public:
     virtual ~CollisionDetector(){};
 
 private:
+    using Clock = std::chrono::steady_clock;
+    struct PathProjection
+    {
+        size_t segment{0};
+        double x{0}, y{0}, heading{0}, distance{0};
+    };
+    nav_msgs::Path local_path_, global_path_;
+    Clock::time_point odom_received_, objects_received_, steering_received_;
+    Clock::time_point local_path_received_, global_path_received_, clear_since_;
+    ros::Time odom_stamp_, objects_stamp_, pose_stamp_;
+    bool objects_valid_{false}, stop_latched_{false}, clearing_{false};
+    bool global_progress_valid_{false};
+    size_t global_progress_{0};
+    bool follow_tracker_path_{true};
+    bool require_local_path_{false};
+    double path_sample_distance_, min_preview_distance_, path_timeout_, odom_timeout_;
+    double obstacles_timeout_, steering_timeout_, tf_timeout_, clear_hold_time_;
+    double stop_release_margin_, max_path_deviation_, progress_search_distance_;
+    double front_stop_buffer_, speed_distance_gain_;
+    double front_join_distance_{1.0}, front_join_search_distance_{4.0};
+    std::vector<double> predicted_distances_;
+    preview::Point measured_rear_{};
+    ros::Subscriber local_path_sub_, global_path_sub_, replan_active_sub_;
+    bool replan_active_{false};
+    Clock::time_point replan_active_received_{};
+    void replanActiveCallback(const std_msgs::Bool::ConstPtr& msg);
+    // Optional DT warning input; this node remains the only collision publisher.
+    ros::Subscriber dt_collision_state_sub_;
+    bool dt_collision_enabled_{false};
+    int dt_collision_state_{-1};
+    double dt_collision_timeout_{1.0};
+    Clock::time_point dt_collision_received_{};
+    void dtCollisionStateCallback(const std_msgs::Int8::ConstPtr& msg);
+    ros::Publisher prediction_markers_pub_;
+    geometry_msgs::Polygon virtual_bumper_outline_;
+    double bumper_line_width_{0.12}, bumper_height_offset_{0.0}, current_pose_z_{0};
+    double visualization_z_{0.0}, collision_point_size_{0.35};
+    std::string last_decision_reason_;
+    ros::Publisher decision_status_pub_, safety_status_pub_;
+    uint32_t decision_sequence_{0};
+    std::string obstacle_source_;
+    bool use_grid_{false}, use_boxes_{true}, grid_valid_{false}, grid_health_{false};
+    bool grid_unknown_is_obstacle_{false}, blocking_cell_valid_{false};
+    ros::Subscriber grid_sub_, grid_health_sub_;
+    nav_msgs::OccupancyGrid::ConstPtr grid_;
+    preview::ObstacleGridMap grid_map_;
+    preview::RoadBoundaryLayer boundary_;
+    bool boundary_stop_latched_{false};
+    preview::GridPolygon blocking_cell_{};
+    int grid_threshold_{50}, max_grid_cells_{500000}, max_grid_cell_checks_{6000000};
+    std::size_t grid_cell_checks_{0};
+    void gridCallback(const nav_msgs::OccupancyGrid::ConstPtr& msg);
+    void layersCallback(const karcher_local_planner::ObstacleGridLayers::ConstPtr& msg);
+    void gridHealthCallback(const std_msgs::Bool::ConstPtr& msg);
+
+    bool fresh(const Clock::time_point& received, const ros::Time& stamp, double timeout) const;
+    void localPathCallback(const nav_msgs::Path::ConstPtr& path);
+    void globalPathCallback(const nav_msgs::Path::ConstPtr& path);
+    bool preparePath(const nav_msgs::Path& input, nav_msgs::Path& output);
+    bool buildPathPrediction(double horizon);
+    bool buildSteeringPrediction(double horizon);
+    void buildAxlePrediction();
+    bool projectOnPath(const nav_msgs::Path& path, double x, double y, double heading,
+                       size_t begin, size_t end, PathProjection& projection) const;
+    bool appendRoute(const nav_msgs::Path& path, const PathProjection& projection, double horizon);
+    bool appendPrediction(double x, double y, double heading, double horizon);
+    Polygon footprint(const Waypoint& pose) const;
+    void publishState(int state);
+    void publishDecision(int state, const std::string& reason, double contact=-1,
+                         double stop_distance=-1, double horizon=-1, double prediction_speed=-1, bool healthy=false);
+    void publishPredictionMarkers(int collision_index, bool valid);
+
     ros::NodeHandle nh;
 
     ros::Timer timer;
@@ -64,7 +144,8 @@ private:
     double SPEED_THRESHOLD_;            // min speed of buggy to be used for forward projection
     double DYNAMIC_OBSTACLE_SPEED_;     // speed threshold of dynamic obstacle
     double COLLISION_TIME_THRESHOLD_;   // time threshold to stop
-    double SAFETY_MARGIN_;              // surrounding safety margin
+    double SAFETY_MARGIN_;              // existing front padding scale
+    double LATERAL_SAFETY_MARGIN_;      // extra metres on each side
     double BACK_SAFETY_MARGIN_;         // back lidar safety margin
     
     // Vehicle Dimensions

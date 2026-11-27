@@ -8,10 +8,13 @@ add_compile_options(-std=c++11)
 ## if COMPONENTS list like find_package(catkin REQUIRED COMPONENTS xyz)
 ## is used, also find other catkin packages
 find_package(catkin REQUIRED COMPONENTS
+  karcher_local_planner
   rospy
   roscpp
   rviz
   std_msgs
+  diagnostic_msgs
+  sensor_msgs
   nav_msgs
   geometry_msgs
   tf2
@@ -33,7 +36,7 @@ generate_dynamic_reconfigure_options(
 catkin_package(
   INCLUDE_DIRS include
   LIBRARIES path_tracker
-  CATKIN_DEPENDS roscpp rospy std_msgs geometry_msgs nav_msgs dynamic_reconfigure
+  CATKIN_DEPENDS karcher_local_planner roscpp rospy std_msgs diagnostic_msgs geometry_msgs nav_msgs dynamic_reconfigure
   DEPENDS system_lib
 )
 
@@ -49,5 +52,6 @@ target_link_libraries(path_publisher_node ${catkin_LIBRARIES})
 add_dependencies(path_publisher_node ${catkin_EXPORTED_TARGETS} ${${PROJECT_NAME}_EXPORTED_TARGETS} ${PROJECT_NAME}_gencfg)
 
 add_executable(path_tracker_node src/path_tracker_node.cpp)
+set_target_properties(path_tracker_node PROPERTIES CXX_STANDARD 14 CXX_STANDARD_REQUIRED YES)
 target_link_libraries(path_tracker_node ${catkin_LIBRARIES})
 add_dependencies(path_tracker_node ${catkin_EXPORTED_TARGETS} ${${PROJECT_NAME}_EXPORTED_TARGETS} ${PROJECT_NAME}_gencfg)

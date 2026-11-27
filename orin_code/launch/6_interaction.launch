@@ -1,0 +1,36 @@
+<launch>
+  <arg name="microphone" default="true" />
+  <arg name="audio_device" default="plughw:CARD=WEBCAM,DEV=0" />
+  <arg name="image_topic" default="/orbbec/color/image_raw" />
+  <arg name="pose_python"
+       default="$(find yolo_pose_ros)/../../.pose_runtime/venv/bin/python" />
+  <arg name="pose_model" default="$(find yolo_pose_ros)/models/yolo26n-pose.pt" />
+  <arg name="inference_rate" default="5.0" />
+  <arg name="station_config"
+       default="$(find interaction_state_machine)/config/stations.yaml" />
+
+  <include file="$(find voice_command_ros)/launch/voice.launch">
+    <arg name="microphone" value="$(arg microphone)" />
+    <arg name="audio_device" value="$(arg audio_device)" />
+  </include>
+
+  <!-- Match project.sh pose: cv_bridge requires the system libffi 7. -->
+  <group>
+    <env name="LD_PRELOAD"
+         value="$(eval '/usr/lib/aarch64-linux-gnu/libffi.so.7' + (':' + optenv('LD_PRELOAD', '') if optenv('LD_PRELOAD', '') else ''))" />
+    <include file="$(find yolo_pose_ros)/launch/wave_stop.launch">
+      <arg name="pose_python" value="$(arg pose_python)" />
+      <arg name="model" value="$(arg pose_model)" />
+      <arg name="image_topic" value="$(arg image_topic)" />
+      <arg name="inference_rate" value="$(arg inference_rate)" />
+      <arg name="start_camera" value="false" />
+    </include>
+  </group>
+
+  <!-- Includes the state machine, station_handling and speed_limit once each. -->
+  <include file="$(find interaction_state_machine)/launch/state_machine.launch">
+    <arg name="station_config" value="$(arg station_config)" />
+    <arg name="start_station_handling" value="true" />
+    <arg name="start_speed_limit" value="true" />
+  </include>
+</launch>

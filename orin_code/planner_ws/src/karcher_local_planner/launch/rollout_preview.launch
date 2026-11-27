@@ -1,0 +1,30 @@
+<launch>
+  <!-- Outputs remain isolated here. The main planning launch wires the tracker
+       and collision detector; tracker path_source=1 opts into manager execution. -->
+  <arg name="config" default="$(find karcher_local_planner)/config/rollout_preview.yaml"/>
+  <arg name="use_obstacle_grid" default="true"/>
+  <arg name="obstacle_source" default="$(eval 'grid' if arg('use_obstacle_grid') else 'boxes')"/>
+  <arg name="start_grid_pipeline" default="true"/>
+  <arg name="grid_rviz" default="false"/>
+  <arg name="start_patchwork" default="true"/>
+  <arg name="patchwork_workspace" default="/home/paper/local_planner_ws"/>
+  <arg name="start_manager" default="true"/>
+  <arg name="manager_config" default="$(find karcher_local_planner)/config/replan_manager.yaml"/>
+  <!-- Main planning starts the shared pipeline independently of this preview. -->
+  <include if="$(eval arg('start_grid_pipeline') and arg('obstacle_source') != 'boxes')"
+           file="$(find karcher_local_planner)/launch/obstacle_grid.launch">
+    <arg name="start_patchwork" value="$(arg start_patchwork)"/>
+    <arg name="patchwork_workspace" value="$(arg patchwork_workspace)"/>
+    <arg name="grid_rviz" value="$(arg grid_rviz)"/>
+  </include>
+  <node pkg="karcher_local_planner" type="rollout_replanner" name="rollout_replanner" output="screen">
+    <rosparam command="load" file="$(arg config)"/>
+    <param name="use_obstacle_grid" value="$(arg use_obstacle_grid)"/>
+    <param name="obstacle_source" value="$(arg obstacle_source)"/>
+  </node>
+  <!-- The manager publishes decisions; the tracker defaults to the original path. -->
+  <node if="$(arg start_manager)" pkg="karcher_local_planner" type="replan_manager"
+        name="replan_manager" output="screen">
+    <rosparam command="load" file="$(arg manager_config)"/>
+  </node>
+</launch>

@@ -8,7 +8,7 @@
     <param name="mode_state_topic"    value="/mode_state" />
     <param name="joy_topic"           value="/cmd_ll_ctrl_joy" />
     <param name="ll_ctrl_auto_topic"  value="/cmd_ll_ctrl_auto" />
-    <param name="out_topic"           value="/cmd_ll_ctrl" />
+    <param name="out_topic"           value="/cmd_ll_ctrl_raw" />
 
     <!-- 发布频率 -->
     <param name="loop_rate_hz"        value="20.0" />

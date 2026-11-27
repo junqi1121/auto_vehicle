@@ -1,0 +1,34 @@
+<launch>
+  <arg name="start_helios" default="true"/>
+  <arg name="start_e1" default="true"/>
+  <arg name="max_rate" default="10.0"/>
+  <arg name="helios_topic" default="/helios_points"/>
+  <arg name="e1_topic" default="/e1_points"/>
+  <arg name="helios_height" default="2.11"/>
+  <arg name="e1_height" default="0.715"/>
+  <group ns="patchworkpp">
+    <node if="$(arg start_helios)" pkg="patchworkpp" type="sensor_preview"
+          name="helios" output="screen">
+      <rosparam command="load" file="$(find patchworkpp)/config/helios.yaml"/>
+      <param name="cloud_topic" value="$(arg helios_topic)"/>
+      <param name="sensor_height" value="$(arg helios_height)"/>
+      <param name="max_rate" value="$(arg max_rate)"/>
+      <env name="OMP_NUM_THREADS" value="1"/>
+    </node>
+    <node if="$(arg start_e1)" pkg="patchworkpp" type="sensor_preview"
+          name="e1" output="screen">
+      <rosparam command="load" file="$(find patchworkpp)/config/e1.yaml"/>
+      <param name="cloud_topic" value="$(arg e1_topic)"/>
+      <param name="sensor_height" value="$(arg e1_height)"/>
+      <param name="max_rate" value="$(arg max_rate)"/>
+      <env name="OMP_NUM_THREADS" value="1"/>
+    </node>
+  </group>
+  <group ns="patchworkpp">
+    <node if="$(eval arg('start_helios') and arg('start_e1'))" pkg="patchworkpp"
+          type="classified_cloud_merger" name="merged" output="screen">
+      <rosparam command="load" file="$(find patchworkpp)/config/merged.yaml"/>
+      <env name="OMP_NUM_THREADS" value="1"/>
+    </node>
+  </group>
+</launch>

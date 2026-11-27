@@ -1,8 +1,28 @@
  <launch>
+  <arg name="obstacle_source" default="boxes"/>
+  <arg name="follow_tracker_path" default="true"/>
+  <arg name="local_path_topic" default="/path_tracker/planning/local_path"/>
+  <arg name="require_local_path" default="false"/>
+  <!-- D&T does not affect stopping/slowing unless explicitly enabled. -->
+  <arg name="dt_collision_enabled" default="false"/>
+  <arg name="dt_collision_state_topic" default="/dt/collision_state"/>
+  <arg name="dt_collision_timeout" default="1.0"/>
   <!-- <param name="/use_sim_time" value="true"/> -->
    <arg name="euclidean_detector_namespace" default="/detection/lidar_euclidean_detector"/>
   <!-- ****** Collision Detector Node ***** -->
   <node pkg="karcher_local_planner" type="collision_detector" name="collision_detector" output="screen">
+    <!-- DT 3 -> stop 0; DT 1/2 -> slow 3. Missing DT falls back to base checks. -->
+    <param name="dt_collision_enabled" value="$(arg dt_collision_enabled)"/>
+    <param name="dt_collision_state_topic" value="$(arg dt_collision_state_topic)"/>
+    <param name="dt_collision_timeout" value="$(arg dt_collision_timeout)"/>
+    <param name="obstacle_source" value="$(arg obstacle_source)"/>
+    <param name="obstacle_grid_topic" value="/local_obstacles/grid"/>
+    <param name="obstacle_grid_valid_topic" value="/local_obstacles/valid"/>
+    <!-- Last valid obstacle grid is retained; no age-based grid expiry. -->
+    <param name="grid_occupied_threshold" value="50"/>
+    <param name="grid_unknown_is_obstacle" value="false"/>
+    <param name="max_grid_cells" value="500000"/>
+    <param name="max_grid_cell_checks" value="6000000"/>
     <!-- Topic Names -->
     <!-- <param name="odom_topic"                        value="/odom"/> -->
     <param name="odom_topic"                        value="/odom"/>
@@ -13,12 +33,42 @@
     <param name="detected_objects_topic"            value="/obstacle_detector/objects"/>
 
     <!-- <param name="cmd_vel_out_topic"                 value="/cmd_vel_out"/> -->
-    <param name="cmd_vel_out_topic"                 value="/cmd_ll_ctrl"/>
+    <param name="cmd_vel_out_topic"                 value="/cmd_ll_ctrl_raw"/>
 
 
     <param name="collision_data"                    value="/collision_data"/>
     <param name="virtual_bumper_rviz_topic"         value="/virtual_bumper_rviz"/>
     <param name="dynamic_obstacle_path_topic"       value="/dyn_obs_rviz"/>
+
+    <!-- Keep route checks and RViz active in every vehicle mode. -->
+    <param name="local_path_topic" value="$(arg local_path_topic)"/>
+    <param name="global_path_topic" value="/path_tracker/planning/global_path"/>
+    <param name="follow_tracker_path" value="$(arg follow_tracker_path)"/>
+    <param name="require_local_path" value="$(arg require_local_path)"/>
+    <param name="path_sample_distance" value="0.2"/>
+    <!-- Ego prediction joins ahead, using the rollout's forward connector. -->
+    <param name="front_join_distance" value="1.0"/>
+    <param name="front_join_search_distance" value="4.0"/>
+    <param name="min_preview_distance" value="3.0"/>
+    <param name="max_path_deviation" value="2.0"/>
+    <param name="progress_search_distance" value="30.0"/>
+    <param name="path_timeout" value="1.0"/>
+    <param name="odom_timeout" value="1.0"/>
+    <param name="obstacles_timeout" value="1.0"/>
+    <param name="steering_timeout" value="0.5"/>
+    <param name="tf_timeout" value="1.0"/>
+    <param name="clear_hold_time" value="0.3"/>
+    <param name="stop_release_margin" value="1.0"/>
+    <!-- Extra metres before first footprint contact, in addition to the time threshold. -->
+    <param name="front_stop_buffer" value="3.0"/>
+    <!-- Keep the existing standstill/minimum-speed distances; scale their
+         growth above the speed floor by 0.8. Uses current /odom speed only. -->
+    <param name="speed_distance_gain" value="0.8"/>
+    <param name="bumper_line_width" value="0.12"/>
+    <!-- Display height in MAP coordinates; collision calculations remain XY-only. -->
+    <param name="visualization_z" value="0.0"/>
+    <param name="bumper_height_offset" value="0.0"/>
+    <param name="collision_point_size" value="0.35"/>
 
     <!-- Planning Frequency -->
     <param name="planning_frequency"                value="10"/>
@@ -31,15 +81,18 @@
     <param name="speed_threshold"                   value="0.5"/>  
     <param name="dynamic_obstacle_speed"            value="0.3"/>
     <param name="collision_time_threshold"          value="3.0"/>
-    <param name="vehicle_length"                    value="3.2"/>
-    <param name="safety_margin"                     value="0.3"/>
+    <param name="vehicle_length"                    value="3.35"/>
+    <param name="safety_margin"                     value="0.2"/>
+    <!-- Side padding only, per side; front and rear padding stay independent. -->
+    <!-- Previous lateral_safety_margin: 0.10 m per side. -->
+    <param name="lateral_safety_margin"             value="0.05"/>
 
-    <param name="back_safety_margin"                value="0.15"/>
+    <!-- Previous back_safety_margin: 0.15 m. -->
+    <param name="back_safety_margin"                value="0.0"/>
     
     <!-- Vehicle Dimensions -->
-    <param name="vehicle_width"                     value="1.4"/>
+    <param name="vehicle_width"                     value="1.35"/>
     <!-- <param name="vehicle_length"                    value="3.2"/> -->
-    <param name="vehicle_length"                    value="5"/>
 
     <param name="wheelbase_length"                  value="2.9"/>
   </node>

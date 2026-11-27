@@ -1,0 +1,82 @@
+bag: /home/paper/maps/road_segmentation/2026-10-31-10-55-24.bag
+maps: /home/paper/maps/road_segmentation/pcd2
+output: /home/paper/maps/road_segmentation/outputs
+semantic_python: /home/paper/anaconda3/envs/yolo/bin/python
+semantic:
+  inference_width: 1024
+resources:
+  cpu_threads: 2
+  mem_available_min_gb: 16
+  self_rss_max_gb: 4
+  host_cpu_busy_max: 0.7
+  duty_cycle: 0.5
+sampling:
+  mode: keyframes
+  frame_stride: 3
+  max_pair_difference_s: 0.06
+  max_pose_gap_s: 1.0
+  max_distance_m: 40
+calibration:
+  source: /home/paper/rosbags/dick/2026-10-27-21-30-32.bag
+  status: historical_prior_qualitatively_checked
+  K:
+  - 305.9736328125
+  - 0
+  - 322.6331787109375
+  - 0
+  - 306.026123046875
+  - 201.82333374023438
+  - 0
+  - 0
+  - 1
+  D:
+  - -0.03211866691708565
+  - 0.03593885526061058
+  - 0.00070572504773736
+  - -0.00018098946020472795
+  - -0.012633327394723892
+  T_camera_from_lidar:
+  - - -0.0025186634
+    - -0.9996830516
+    - 0.0250490041
+    - -0.0147462451
+  - - 0.0360769761
+    - -0.0251236144
+    - -0.9990331605
+    - -0.1059525265
+  - - 0.9993458401
+    - -0.0016125359
+    - 0.0361288194
+    - -0.1572527437
+  - - 0
+    - 0
+    - 0
+    - 1
+fusion:
+  max_pixel_distance: 2.5
+  min_observations: 2
+  removable_probability: 0.95
+  min_removal_observations: 3
+  road_probability: 0.8
+  depth_absolute_tolerance_m: 0.3
+  depth_relative_tolerance: 0.02
+  temporal_removal_enabled: false
+  note: Temporal free-space votes are diagnostic only until validated against static
+    structures.
+geometry:
+  seed_trajectory_distance: 1.25
+  max_propagation_distance: 3.0
+  min_ground_points: 2
+exclusion_polygons:
+- points:
+  - - -51
+    - -18
+  - - 80
+    - -18
+  - - 80
+    - 18
+  - - -51
+    - 18
+  reason: Campus plaza and covered pedestrian passage, reviewed in keyframes 0-40
+    and 660-730; conservatively ends before the north-south asphalt roadway.
+excluded_keyframe_ranges: []

@@ -1,0 +1,10 @@
+<launch>
+  <!-- Manual only: starts one observation node, never a controller or planner. -->
+  <arg name="python_executable" default="/home/paper/detection_tracking/.venv/bin/python" />
+  <arg name="config" default="$(find dt_collision_monitor)/config/monitor.yaml" />
+  <node pkg="dt_collision_monitor" type="collision_monitor_node.py"
+        name="collision_monitor" ns="dt" output="screen" respawn="false"
+        launch-prefix="nice -n 19 $(arg python_executable)">
+    <rosparam command="load" file="$(arg config)" />
+  </node>
+</launch>

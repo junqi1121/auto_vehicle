@@ -1,0 +1,15 @@
+<launch>
+  <!-- Manual only: invoking roslaunch starts this additional shadow node. -->
+  <arg name="python_executable" default="/home/paper/detection_tracking/.venv/bin/python" />
+  <arg name="config" default="$(find dt_tracking)/config/tracker.yaml" />
+  <arg name="tracking_frame" default="odom" />
+  <arg name="visualization_frame" default="map" />
+  <arg name="allow_delayed_inputs" default="true" />
+  <node pkg="dt_tracking" type="tracker_node.py" name="tracker" ns="dt"
+        launch-prefix="$(arg python_executable)" output="screen" respawn="false">
+    <rosparam command="load" file="$(arg config)" />
+    <param name="tracking_frame" value="$(arg tracking_frame)" />
+    <param name="visualization_frame" value="$(arg visualization_frame)" />
+    <param name="allow_delayed_inputs" type="bool" value="$(arg allow_delayed_inputs)" />
+  </node>
+</launch>

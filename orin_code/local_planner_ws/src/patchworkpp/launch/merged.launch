@@ -1,0 +1,17 @@
+<launch>
+  <arg name="merged_topic" default="/merged_points"/>
+  <arg name="max_rate" default="10.0"/>
+  <!-- Empty means use merged.yaml; an explicit argument overrides it. -->
+  <arg name="input_ground_z" default=""/>
+  <group ns="patchworkpp">
+    <node pkg="patchworkpp" type="sensor_preview" name="merged" output="screen">
+      <rosparam command="load" file="$(find patchworkpp)/config/params.yaml"/>
+      <rosparam command="load" file="$(find patchworkpp)/config/merged.yaml"/>
+      <param name="cloud_topic" value="$(arg merged_topic)"/>
+      <param if="$(eval arg('input_ground_z') != '')" name="input_ground_z"
+             value="$(arg input_ground_z)" type="double"/>
+      <param name="max_rate" value="$(arg max_rate)"/>
+      <env name="OMP_NUM_THREADS" value="1"/>
+    </node>
+  </group>
+</launch>

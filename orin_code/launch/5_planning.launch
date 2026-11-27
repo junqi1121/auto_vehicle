@@ -1,9 +1,39 @@
 <launch>
-    <include file="/home/paper/planner_ws/src/hl_ctrl_mux/launch/hl_ctrl_mux.launch"/> 
-    <include file="/home/paper/planner_ws/src/ll_ctrl_mux/launch/ll_ctrl_mux.launch"/> 
-    <include file="/home/paper/planner_ws/src/pcl_merger/launch/two_pcl_merge.launch"/> 
-    <include file="/home/paper/planner_ws/src/lidar_obstacle_detector-main/launch/obstacle_detector.launch"/> 
-    <include file="/home/paper/planner_ws/src/karcher_local_planner/launch/collision.launch"/> 
-    <include file="/home/paper/planner_ws/src/path_tracker/launch/path_tracking.launch"/> 
+    <!--arg name="path_txt" default="/home/paper/maps/road_segmentation/pcd2/trajectory_front_link.txt"/-->
+    <arg name="path_txt" default="/home/paper/maps/road_segmentation/outputs_localization/smoothing/new_trajectory_try_smoothed.txt"/>
+    <arg name="rollout_preview" default="true"/>
+    <arg name="rollout_obstacle_grid" default="true"/>
+    <arg name="obstacle_source" default="$(eval 'grid' if arg('rollout_obstacle_grid') else 'boxes')"/>
+    <arg name="start_legacy_detector" default="$(eval arg('obstacle_source') != 'grid')"/>
+    <arg name="grid_rviz" default="false"/>
+    <arg name="start_patchwork" default="true"/>
+    <arg name="replan_manager" default="true"/>
+    <!-- D&T is for visualization; retain the original collision checks. -->
+    <arg name="dt_collision_enabled" default="false"/>
+    <include file="/home/paper/planner_ws/src/hl_ctrl_mux/launch/hl_ctrl_mux.launch"/>
+    <include file="/home/paper/planner_ws/src/ll_ctrl_mux/launch/ll_ctrl_mux.launch"/>
+    <include file="/home/paper/planner_ws/src/pcl_merger/launch/two_pcl_merge.launch"/>
+    <include if="$(arg start_legacy_detector)" file="/home/paper/planner_ws/src/lidar_obstacle_detector-main/launch/obstacle_detector.launch"/>
+    <!-- Perception remains active even when rollout_preview is disabled. -->
+    <include if="$(eval arg('obstacle_source') != 'boxes')" file="/home/paper/planner_ws/src/karcher_local_planner/launch/obstacle_grid.launch">
+        <arg name="start_patchwork" value="$(arg start_patchwork)"/>
+        <arg name="grid_rviz" value="$(arg grid_rviz)"/>
+    </include>
+    <include file="/home/paper/planner_ws/src/karcher_local_planner/launch/collision.launch">
+        <arg name="dt_collision_enabled" value="$(arg dt_collision_enabled)"/>
+        <arg name="obstacle_source" value="$(arg obstacle_source)"/>
+        <arg name="local_path_topic" value="/path_tracker/planning/active_path"/>
+        <arg name="require_local_path" value="true"/>
+    </include>
+    <include file="/home/paper/planner_ws/src/path_tracker/launch/path_tracking.launch">
+        <arg name="path_txt" value="$(arg path_txt)"/>
+    </include>
+    <!-- Original path is default; tracker path_source=1 enables manager execution. -->
+    <include if="$(arg rollout_preview)" file="/home/paper/planner_ws/src/karcher_local_planner/launch/rollout_preview.launch">
+        <arg name="obstacle_source" value="$(arg obstacle_source)"/>
+        <arg name="start_grid_pipeline" value="false"/>
+        <arg name="use_obstacle_grid" value="$(arg rollout_obstacle_grid)"/>
+        <arg name="start_patchwork" value="$(arg start_patchwork)"/>
+        <arg name="start_manager" value="$(arg replan_manager)"/>
+    </include>
 </launch>
-

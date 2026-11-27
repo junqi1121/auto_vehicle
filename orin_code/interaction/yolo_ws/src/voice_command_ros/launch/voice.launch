@@ -1,0 +1,26 @@
+<launch>
+  <arg name="runtime" default="$(find voice_command_ros)/../../.voice_runtime" />
+  <arg name="microphone" default="true" />
+  <arg name="audio_device" default="plughw:CARD=WEBCAM,DEV=0" />
+  <arg name="start_llm" default="true" />
+  <arg name="gpu_layers" default="99" />
+  <arg name="semantic_backend" default="local" />
+  <arg name="endpoint" default="" />
+  <arg name="semantic_model" default="" />
+  <arg name="semantic_timeout" default="$(eval 5.0 if arg('semantic_backend') == 'dashscope' else 30.0)" />
+  <arg name="api_key_env" default="DASHSCOPE_API_KEY" />
+  <arg name="max_command_age" default="8.0" />
+  <node if="$(eval arg('start_llm') and arg('semantic_backend') == 'local')" pkg="voice_command_ros" type="llm_server.py" name="voice_llm" output="screen" required="true" launch-prefix="$(arg runtime)/venv/bin/python">
+    <param name="gpu_layers" value="$(arg gpu_layers)" />
+  </node>
+  <node pkg="voice_command_ros" type="voice_node.py" name="voice_command" output="screen" required="true" launch-prefix="$(arg runtime)/venv/bin/python">
+    <param name="microphone" value="$(arg microphone)" />
+    <param name="audio_device" value="$(arg audio_device)" />
+    <param name="semantic_backend" value="$(arg semantic_backend)" />
+    <param name="endpoint" value="$(arg endpoint)" />
+    <param name="semantic_model" value="$(arg semantic_model)" />
+    <param name="semantic_timeout" value="$(arg semantic_timeout)" type="double" />
+    <param name="api_key_env" value="$(arg api_key_env)" />
+    <param name="max_command_age" value="$(arg max_command_age)" type="double" />
+  </node>
+</launch>

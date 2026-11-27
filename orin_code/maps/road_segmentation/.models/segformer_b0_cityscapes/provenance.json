@@ -1,0 +1,29 @@
+{
+  "repository": "nvidia/segformer-b0-finetuned-cityscapes-1024-1024",
+  "revision": "21b3847fae21ddee674abd31129307b6a1235bd9",
+  "files": {
+    "config.json": {
+      "url": "https://huggingface.co/nvidia/segformer-b0-finetuned-cityscapes-1024-1024/resolve/21b3847fae21ddee674abd31129307b6a1235bd9/config.json",
+      "sha256": "649ba4afbaa11ee730b14ad5e31bd50f2e2d5be661a291e31a91512510dba8d9",
+      "bytes": 1680
+    },
+    "preprocessor_config.json": {
+      "url": "https://huggingface.co/nvidia/segformer-b0-finetuned-cityscapes-1024-1024/resolve/21b3847fae21ddee674abd31129307b6a1235bd9/preprocessor_config.json",
+      "sha256": "d96ab2cb112985c19d5ea32f1d1f2369104fc78b1379f5ce26e33ca8646202a7",
+      "bytes": 272
+    },
+    "pytorch_model.bin": {
+      "url": "https://huggingface.co/nvidia/segformer-b0-finetuned-cityscapes-1024-1024/resolve/21b3847fae21ddee674abd31129307b6a1235bd9/pytorch_model.bin",
+      "sha256": "027ed78d8ff9c535df5a66361c92b9673cca3cb923cbeb8c5802385b6b93194c",
+      "bytes": 14957601
+    }
+  },
+  "isolated_dependencies": {
+    "transformers": "4.44.2",
+    "huggingface-hub": "0.24.7",
+    "tokenizers": "0.19.1",
+    "safetensors": "0.4.5",
+    "regex": "2024.7.24",
+    "tqdm": "4.66.5"
+  }
+}

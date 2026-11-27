@@ -17,7 +17,7 @@ public:
     pnh.param<std::string>("mode_state_topic",   mode_state_topic_, "/mode_state");
     pnh.param<std::string>("joy_topic",          joy_topic_,        "/cmd_ll_ctrl_joy");
     pnh.param<std::string>("ll_ctrl_auto_topic", auto_ll_topic_,    "/cmd_ll_ctrl_auto");
-    pnh.param<std::string>("out_topic",          out_topic_,        "/cmd_ll_ctrl");
+    pnh.param<std::string>("out_topic",          out_topic_,        "/cmd_ll_ctrl_raw");
 
     pnh.param<double>("loop_rate_hz",            loop_rate_hz_,     100.0);  // 发布频率
     pnh.param<bool>("publish_zero_in_manual",    publish_zero_in_manual_, true);

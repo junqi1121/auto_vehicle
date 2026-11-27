@@ -1,0 +1,25 @@
+# Station coordinates are in metres in the map frame.
+# The position of base_link is obtained from TF: map -> base_link.
+map_frame: map
+robot_frame: base_link
+publish_rate: 10.0
+transform_timeout: 0.2
+
+# start/end are the centres of the two short edges of each rectangle.
+# width is the TOTAL width, perpendicular to the start-to-end line.
+# A width of 2.0 means 1.0 metre on each side of that line.
+stations:
+  - name: station1
+    start: [-63.06, -104.88]
+    end: [-71.00, -140.58]
+    width: 15.0
+
+  - name: station2
+    start: [-148.38, -116.23]
+    end: [-147.06, -75.69]
+    width: 5.0
+
+  - name: station3
+    start: [-53.35, 125.88]
+    end: [-54.30, 93.00]
+    width: 5.0

@@ -1,0 +1,38 @@
+# Read by the separate, manually launched /dt detector only.
+# Existing merger combines /helios_points and /e1_points in base_link.
+# It must already be running; the /dt launch never starts/reconfigures it.
+input_topic: /merged_points
+model_frame: helios
+fixed_frame: odom
+# Only visualization boxes use this frame; detections retain model_frame.
+visualization_frame: map
+engine_path: /home/paper/detection_tracking/models/centerpoint_rpn.plan
+backbone_path: /home/paper/detection_tracking/vendor/Lidar_AI_Solution/CUDA-CenterPoint/model/centerpoint.scn.onnx
+gpu_device: 0
+sweeps: 10
+max_sweep_age_sec: 1.2
+max_sweep_gap_sec: 0.3
+# Positive age is a diagnostic warning by default; false restores strict rejection.
+allow_delayed_inputs: true
+max_cloud_age_sec: 0.5
+max_future_sec: 0.1
+tf_timeout_sec: 0.02
+max_tf_linear_speed_mps: 30.0
+max_tf_translation_slack_m: 0.5
+max_tf_angular_speed_radps: 2.0
+max_tf_rotation_slack_rad: 0.15
+# 0 disables the inference rate cap; positive values set a cap in Hz.
+max_inference_hz: 0.0
+max_points: 300000
+score_threshold: 0.35
+# Native IDs retained: car=0, truck=1, bus=3, motorcycle=6, bicycle=7, pedestrian=8.
+# This filters published detections and their boxes after all ten classes run;
+# it does not change the engine or reduce inference work.
+output_classes: [car, truck, bus, motorcycle, bicycle, pedestrian]
+verbose: false
+# The supplied checkpoint expects ten sweeps. No implicit single-sweep fallback.
+# Point intensity remains in its raw numeric scale; no /255 normalization.
+# TF aligns each sweep as a rigid scan; this adapter does not deskew within scans.
+# The existing merger permits 0.1s pair skew and uses the Helios header stamp.
+# It does not ego-motion-align the two sensors; per-point timestamps are not used
+# by this adapter. Dual-sensor accuracy and achieved rate require manual validation.

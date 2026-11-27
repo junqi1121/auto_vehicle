@@ -1,4 +1,11 @@
 <launch>
-    <arg name="map_djb" default="/home/paper/maps/SurfMap_filtered6.pcd"/>
+    <!--arg name="map_djb" default="/home/paper/maps/GlobalMap_xinyu.pcd"/-->
+    <arg name="map_djb" default="/home/paper/maps/road_segmentation/outputs_voxel_0p5/GlobalMap_XYZ_completed_voxel_0p5.pcd"/>
+    <arg name="segmented_map" default="/home/paper/maps/road_segmentation/outputs_voxel_0p5/GlobalMap_XYZRGB_completed_voxel_0p5.pcd"/>
+    <arg name="segmented_map_visualization" default="/home/paper/maps/road_segmentation/outputs_visualization/GlobalMap_XYZRGB_visualization.pcd"/>
+    <arg name="boundary_map" default="/home/paper/maps/road_segmentation/outputs_traversable_area/Road_Boundary.pcd"/>
     <node pkg="pcl_ros" type="pcd_to_pointcloud" name="map_publisher" output="screen" args="$(arg map_djb) 5 _frame_id:=map cloud_pcd:=map_djb" />
+    <node pkg="pcl_ros" type="pcd_to_pointcloud" name="segmented_map_publisher" output="screen" launch-prefix="nice -n 19 ionice -c 3" args="$(arg segmented_map) 0 _frame_id:=map _latch:=true cloud_pcd:=/Segmented_Map" />
+    <node pkg="pcl_ros" type="pcd_to_pointcloud" name="boundary_map_publisher" output="screen" launch-prefix="nice -n 19 ionice -c 3" args="$(arg boundary_map) 0 _frame_id:=map _latch:=true cloud_pcd:=/Road_Boundary" />
+    <node pkg="pcl_ros" type="pcd_to_pointcloud" name="segmented_map_visualization_publisher" output="screen" launch-prefix="nice -n 19 ionice -c 3" args="$(arg segmented_map_visualization) 0 _frame_id:=map _latch:=true cloud_pcd:=/Segmented_Map_Visualization" />
 </launch>

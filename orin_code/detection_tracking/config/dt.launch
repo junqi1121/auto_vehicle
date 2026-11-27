@@ -1,0 +1,35 @@
+<launch>
+  <!-- Manual, isolated perception launch. No existing vehicle launch is included. -->
+  <!-- Reads the existing Helios + E1 merger; does not launch or reconfigure it. -->
+  <arg name="input_topic" default="/merged_points"/>
+  <arg name="model_frame" default="helios"/>
+  <arg name="fixed_frame" default="odom"/>
+  <!-- Display coordinates are independent of sweep alignment and tracking state. -->
+  <arg name="visualization_frame" default="map"/>
+  <!-- 0 disables the inference rate cap; positive values set a cap in Hz. -->
+  <arg name="max_inference_hz" default="0.0"/>
+  <arg name="allow_delayed_inputs" default="true"/>
+  <arg name="engine_path" default="/home/paper/detection_tracking/models/centerpoint_rpn.plan"/>
+  <arg name="python_executable" default="/home/paper/detection_tracking/.venv/bin/python"/>
+  <group ns="dt">
+    <node pkg="dt_centerpoint" type="dt_centerpoint_node" name="centerpoint"
+          output="screen" respawn="false" required="true" launch-prefix="nice -n 19">
+      <rosparam command="load" file="$(find dt_centerpoint)/config/centerpoint.yaml"/>
+      <param name="input_topic" value="$(arg input_topic)"/>
+      <param name="model_frame" value="$(arg model_frame)"/>
+      <param name="fixed_frame" value="$(arg fixed_frame)"/>
+      <param name="visualization_frame" value="$(arg visualization_frame)"/>
+      <param name="max_inference_hz" value="$(arg max_inference_hz)"/>
+      <param name="allow_delayed_inputs" type="bool" value="$(arg allow_delayed_inputs)"/>
+      <param name="engine_path" value="$(arg engine_path)"/>
+    </node>
+    <node pkg="dt_tracking" type="tracker_node.py" name="tracker"
+          output="screen" respawn="false" required="true"
+          launch-prefix="nice -n 19 $(arg python_executable)">
+      <rosparam command="load" file="$(find dt_tracking)/config/tracker.yaml"/>
+      <param name="tracking_frame" value="$(arg fixed_frame)"/>
+      <param name="visualization_frame" value="$(arg visualization_frame)"/>
+      <param name="allow_delayed_inputs" type="bool" value="$(arg allow_delayed_inputs)"/>
+    </node>
+  </group>
+</launch>
